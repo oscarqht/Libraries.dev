@@ -1,5 +1,6 @@
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { useSiteTheme } from "./useSiteTheme";
 import { VoiceBeam, useMicrophone, type VoiceBeamType } from "voice-glow";
 import { ChatInputMock } from "./examples/beam-mocks";
 import { PhoneScreen, DEMO_TRANSCRIPT, demoLevel, demoGetter, MIC_STATUS } from "./examples/voice-mocks";
@@ -158,8 +159,9 @@ function useDemoTranscript() {
    so the glow layers measure the real screen. */
 function PhoneExample() {
   const { transcript, runKey, onLevel } = useDemoTranscript();
+  const theme = useSiteTheme();
   return (
-    <VoiceBeam type="mobile" level={phoneGetter} theme="dark" onLevel={onLevel} scale={PHONE_SCALE} borderRadius={PHONE_RADIUS} className="mock-phone-host">
+    <VoiceBeam type="mobile" level={phoneGetter} theme={theme} onLevel={onLevel} scale={PHONE_SCALE} borderRadius={PHONE_RADIUS} className="mock-phone-host">
       <div className="mock-phone-scale">
         <div className="mock-phone-scale-inner">
           <PhoneScreen promptKey={runKey} transcript={transcript} />
@@ -172,9 +174,10 @@ function PhoneExample() {
 /* The chat example wears the dither look, next to the phone's glow. */
 function ChatExample() {
   const [ref, scale] = useFitScale();
+  const theme = useSiteTheme();
   return (
     <div ref={ref} className="voice-fit">
-      <VoiceBeam type="default" look="dither" pixelMagnet={0} level={demoGetter} theme="dark" scale={scale}>
+      <VoiceBeam type="default" look="dither" pixelMagnet={0} level={demoGetter} theme={theme} scale={scale}>
         <ChatInputMock listening />
       </VoiceBeam>
     </div>
@@ -182,6 +185,7 @@ function ChatExample() {
 }
 
 function VoicePlayground() {
+  const pgTheme = useSiteTheme();
   const [type, setType] = useState<PageType>("default");
   const [look, setLook] = useState<PageLook>("glow");
   const [source, setSource] = useState<Source>("demo");
@@ -241,7 +245,7 @@ function VoicePlayground() {
   const [fitRef, fitScale] = useFitScale();
   const beam =
     type === "mobile" ? (
-      <VoiceBeam type="mobile" look={look} pixelMagnet={0} stream={stream} level={level} theme="dark" paused={paused} onLevel={onLevel} scale={PHONE_SCALE} borderRadius={PHONE_RADIUS} className="mock-phone-host">
+      <VoiceBeam type="mobile" look={look} pixelMagnet={0} stream={stream} level={level} theme={pgTheme} paused={paused} onLevel={onLevel} scale={PHONE_SCALE} borderRadius={PHONE_RADIUS} className="mock-phone-host">
         <div className="mock-phone-scale">
           <div className="mock-phone-scale-inner">
             <PhoneScreen promptKey={runKey} transcript={transcript} />
@@ -250,7 +254,7 @@ function VoicePlayground() {
       </VoiceBeam>
     ) : (
       <div ref={fitRef} className="voice-fit">
-        <VoiceBeam type="default" look={look} pixelMagnet={0} stream={stream} level={level} theme="dark" paused={paused} onLevel={onLevel} scale={fitScale}>
+        <VoiceBeam type="default" look={look} pixelMagnet={0} stream={stream} level={level} theme={pgTheme} paused={paused} onLevel={onLevel} scale={fitScale}>
           <ChatInputMock listening />
         </VoiceBeam>
       </div>

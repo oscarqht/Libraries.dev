@@ -4,6 +4,7 @@ import { CodeBlock } from "./examples/CodeCopy";
 import { MetalExamplesV2, useMetalCursorSprite } from "./examples/metal-examples-v2";
 import { StudioTeaser } from "./examples/StudioTeaser";
 import { PgTabs } from "./examples/PgTabs";
+import { useSiteTheme } from "./useSiteTheme";
 import { MetalFx, MetalText, setCursorLightConfig, useMetalBend, useMetalTextReflection } from "metal-fx";
 
 /* Metal detail page — playground island (stage + controls + live snippet).
@@ -102,6 +103,7 @@ function StageV2({
 }
 
 function TextStageV2({ disableReflection }: { disableReflection: boolean }) {
+  const theme = useSiteTheme();
   const strength = STRENGTH / 100;
   const planRef = useRef<HTMLSpanElement>(null);
   useMetalTextReflection(planRef);
@@ -112,9 +114,9 @@ function TextStageV2({ disableReflection }: { disableReflection: boolean }) {
         <span ref={planRef} className="mx-plan">Plan</span>
         <MetalText
           font="500 24px/1.2 Inter, sans-serif"
-          color="#E2E2E2"
+          color={theme === "dark" ? "#E2E2E2" : "#5c5c5c"}
           strength={strength}
-          theme="dark"
+          theme={theme}
           reflectionTargets={disableReflection ? undefined : planTargets}
           glow={false}
         >
@@ -128,6 +130,7 @@ function TextStageV2({ disableReflection }: { disableReflection: boolean }) {
 function CircleStageV2({
   paused, disableGlow, disableReflection,
 }: { paused: boolean; disableGlow: boolean; disableReflection: boolean }) {
+  const theme = useSiteTheme();
   const strength = STRENGTH / 100;
   const searchRef = useRef<HTMLLabelElement>(null);
   const sendRef = useRef<HTMLDivElement>(null);
@@ -143,7 +146,7 @@ function CircleStageV2({
         ref={sendRef}
         preset="chromatic"
         variant="circle"
-        theme="dark"
+        theme={theme}
         strength={strength * 0.9}
         paused={paused}
         disableGlow={disableGlow}
