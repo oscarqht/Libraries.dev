@@ -1,9 +1,7 @@
 /* Detail-page examples — the real UI each library's own demo page shows,
    sitting above the mini playground. Ported from those pages so the two
-   stay the same thing. The base rules are the dark design; the light
-   theme overrides them in the "Light theme" block at the end of this
-   file (scoped to .detail-examples where the class is shared with the
-   Studio, whose own light theme is styled separately).
+   stay the same thing; the light-theme rules are dropped, since this site
+   is dark-only.
 
    The mock chrome reads these tokens; without them every fill, border and
    label resolved to nothing and the mocks rendered as empty boxes. Values
@@ -23,15 +21,10 @@
   --c-mock-text-strong: #ffffff;
   --shimmer-band: 400%;
   /* The orb demo site's own shimmer ink (sites/orbs/styles.css), so a
-     label reads the same here as on the page these pills come from:
-     light here, dark in the block below. */
-  --shimmer-base: rgba(7, 7, 7, 0.45);
+     label reads the same here as on the page these pills come from. */
+  --shimmer-base: rgba(251, 251, 251, 0.5);
   --shimmer-dur: 2000ms;
   --shimmer-ease: linear;
-  --shimmer-highlight: #0d0d0d;
-}
-html[data-theme="dark"] {
-  --shimmer-base: rgba(251, 251, 251, 0.5);
   --shimmer-highlight: #ffffff;
 }
 
@@ -973,8 +966,7 @@ html[data-theme="dark"] {
 /* The chat input mock's tokens are dark-only (the beam demo page ships
    dark); the Studio's light theme flips them here so the beam is judged
    on a white card. */
-html[data-theme="light"] .mock-chat,
-html[data-theme="light"] .detail-examples {
+html[data-theme="light"] .mock-chat {
   --c-mock-bg: #ffffff;
   --c-mock-border: rgba(0, 0, 0, 0.08);
   --c-mock-chip-bg: rgba(0, 0, 0, 0.04);
@@ -1074,7 +1066,7 @@ html[data-theme="light"] .st-lib-ico img[src*="figma-voice."] { content: url("/a
   font-size: 13px;
   font-weight: 500;
   line-height: 16px;
-  color: #878787;
+  color: rgba(255, 255, 255, 0.5);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   z-index: 5;
@@ -1131,6 +1123,24 @@ html[data-theme="light"] .st-lib-ico img[src*="figma-voice."] { content: url("/a
   width: 402px;
   transform: translateY(-237.7px) scale(0.68);
   transform-origin: top left;
+}
+/* On a phone stage (SwiftUI / React Native picked) the stage is itself the
+   phone, 274×582 at 0.7 zoom: the screen fills it whole — 402 wide at
+   274 / 0.7 (×0.9737), its top 19.6px trimmed to the phone's height —
+   centred, with the device's corners all round (the Studio sets the
+   beam's scale and radius to match). */
+.pg-stage[data-device="phone"] .mock-phone-host {
+  align-self: center;
+  margin-top: 0;
+  border-top-left-radius: calc(43px / 0.7) !important;
+  border-top-right-radius: calc(43px / 0.7) !important;
+}
+.pg-stage[data-device="phone"] .mock-phone-scale {
+  width: calc(274px / 0.7);
+  height: calc(582px / 0.7);
+}
+.pg-stage[data-device="phone"] .mock-phone-scale-inner {
+  transform: translateY(-19.6px) scale(0.9737);
 }
 .mock-phone {
   position: relative;
@@ -1203,7 +1213,7 @@ html[data-theme="light"] .st-lib-ico img[src*="figma-voice."] { content: url("/a
   position: absolute;
   left: 32px;
   right: 32px;
-  top: 781px;
+  top: 745px;
   height: 44px;
   z-index: 5;
   display: flex;
@@ -1268,6 +1278,19 @@ html[data-theme="dark"] .mock-phone-btn {
 .mock-phone-btn img {
   display: block;
 }
+/* The close / start buttons are real buttons: no UA chrome. */
+button.mock-phone-btn,
+button.mock-pill-stop {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: #efefef;
+  cursor: pointer;
+}
+button.mock-pill-stop { color: rgba(217, 217, 217, 0.85); }
+.mock-pill-stop[data-closed]::after { content: none; }
+html[data-theme="light"] button.mock-phone-btn,
+html[data-theme="light"] button.mock-pill-stop { color: #0d0d0d; }
 .mock-phone-close {
   position: relative;
   width: 22px;
@@ -1356,31 +1379,31 @@ html[data-theme="light"] .mock-phone-close::after { background: #0d0d0d; }
 
 /* The phone is scaled with a transform, which makes it its own stacking
    context: the effect's layers paint over all of it, buttons included. For
-   the surface looks (dots, lines), the screen's fill moves onto the host and
+   the canvas looks (dots, lines, mosaic, dither), the screen's fill moves onto the host and
    the phone's content rises above the surface canvas (z 4), so the surface
    runs between the screen and its controls — and the frosted buttons below
    have it to blur. */
-:is([data-voice-look="dots"], [data-voice-look="lines"]).mock-phone-host {
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]).mock-phone-host {
   background: #111111;
 }
-html[data-theme="light"] :is([data-voice-look="dots"], [data-voice-look="lines"]).mock-phone-host {
+html[data-theme="light"] :is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]).mock-phone-host {
   background: #fbfbfc;
 }
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone-scale {
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone-scale {
   z-index: 5;
 }
 /* html-prefixed to outrank the light theme's own fill. */
-html :is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone {
+html :is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone {
   background: transparent;
 }
 
 /* Over the surface the controls are frosted: a backdrop blur (10px unless
    the host sets --mock-btn-blur — the Studio's Button blur knob) softens the
    dots or lines passing behind them. The glow look keeps them clear. */
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-vchat-btn,
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-pill-stop,
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone-agent,
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone-btn {
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-vchat-btn,
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-pill-stop,
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone-agent,
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone-btn {
   -webkit-backdrop-filter: blur(var(--mock-btn-blur, 10px));
   backdrop-filter: blur(var(--mock-btn-blur, 10px));
 }
@@ -1473,9 +1496,8 @@ html[data-demo-names="off"] .ex-avatars-name { display: none; }
 .mock-bots-status.t-shimmer {
   display: inline-block;
   --shimmer-base: var(--text-muted);
-  --shimmer-highlight: #0d0d0d;
+  --shimmer-highlight: #f5f5f5;
 }
-html[data-theme="dark"] .mock-bots-status.t-shimmer { --shimmer-highlight: #f5f5f5; }
 
 /* The thread: a question and the bot's answer. */
 .mock-thread {
@@ -1506,89 +1528,57 @@ html[data-theme="dark"] .mock-bots-status.t-shimmer { --shimmer-highlight: #f5f5
 .mock-thread-body .t-shimmer { font-size: 13px; line-height: 18px; }
 .mock-thread-reply { margin: 0; font-size: 13px; line-height: 18px; color: var(--c-mock-text); }
 
-/* ── Light theme: the detail pages' example stages ─────────────────
-   Same design as dark, in light: light-grey stages (the playground's
-   --stage-bg), white mock cards on a hairline ring with the site's soft
-   drop, dark ink. The mock tokens flip with the .mock-chat block above. */
-html[data-theme="light"] .detail-playground-label { color: var(--text); }
-
-html[data-theme="light"] .detail-examples .example-row-full,
-html[data-theme="light"] .detail-examples .example-cell,
-html[data-theme="light"] .detail-examples .ex-orb-cell {
-  background: var(--stage-bg);
+/* ── Gooey merge (voice close / start) ──
+   The mic folds into the close button through a goo-filtered blob layer
+   (see useGooMerge in beam-mocks.tsx), timed like the Gooey PlusMenu
+   prototype. At rest the layer is hidden; the
+   closed state hides the mic, keeping its slot so the × stays put. */
+.mock-goo-host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: inherit;
 }
-html[data-theme="light"] .detail-examples {
-  --mk-card-ring: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-  --mk-card-drop: 0 2px 6px 0 rgba(0, 0, 0, 0.03), 0 4px 42px 0 rgba(0, 0, 0, 0.04);
-  --mk-chip:
-    0 1px 3px 0 rgba(0, 0, 0, 0.04),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.06),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.06);
+.mock-vchat-actions > .mock-goo-host { gap: 12px; }
+.mock-goo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.mock-goo {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  visibility: hidden;
 }
-
-/* Beam: the beam root clips its children, so the card's drop sits on it. */
-html[data-theme="light"] .detail-examples .beam-host { box-shadow: var(--mk-card-drop); }
-html[data-theme="light"] .detail-examples .mock-chat .pill,
-html[data-theme="light"] .detail-examples .mock-chat .tag,
-html[data-theme="light"] .detail-examples .mock-chat .send-btn {
-  background: #ffffff;
-  box-shadow: var(--mk-chip);
+/* Solid: the filter recolours the silhouette to the button's fill. */
+.mock-goo > span {
+  position: absolute;
+  border-radius: 999px;
+  background: #fff;
 }
-html[data-theme="light"] .detail-examples .mock-chat .tag { color: #555555; }
-
-/* Orbs: white pills and chips (the orb demo page's light pill). */
-html[data-theme="light"] .detail-examples .ex-pill,
-html[data-theme="light"] .detail-examples .ex-chip {
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 0 0 1px rgba(0, 0, 0, 0.05);
-  color: #121212;
+/* One frost for the whole liquid, clipped to its merged shape per frame. */
+.mock-goo-frost {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  visibility: hidden;
 }
-html[data-theme="light"] .detail-examples .ex-chip { color: #3a3a3a; }
-
-/* Bots: the working status sweeps a dark band over the muted grey. */
-html[data-theme="light"] .detail-examples .mock-bots { box-shadow: var(--mk-card-ring), var(--mk-card-drop); }
-
-/* Voice: the chat card's drop on the glow root, as on the playground. */
-html[data-theme="light"] .detail-examples [data-voice-type="default"] { box-shadow: var(--mk-card-drop); }
-
-/* Gooey: tracks and chips in black tints on the white liquid. */
-html[data-theme="light"] .detail-examples .sl-track {
-  background: rgba(0, 0, 0, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.02);
+.mock-goo-host[data-goo] > .mock-goo,
+.mock-goo-host[data-goo] > .mock-goo-frost { visibility: visible; }
+.mock-goo-host[data-goo] > [data-goo-part] {
+  /* The liquid draws fill, shadow and frost meanwhile. */
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-html[data-theme="light"] .detail-examples .dgc-chip {
-  background: rgba(0, 0, 0, 0.04);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+.mock-goo-host > [data-goo-part] { position: relative; }
+.mock-goo-host[data-closed]:not([data-goo]) > [data-goo-part="mic"] { visibility: hidden; }
+.mock-swap-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
-html[data-theme="light"] .detail-examples .pm-open .pm-sat:hover { background: rgba(0, 0, 0, 0.04); }
-html[data-theme="light"] .detail-examples .pm-btn:focus-visible,
-html[data-theme="light"] .detail-examples .sl-thumb:focus-visible { outline-color: #0d0d0d; }
-
-/* Metal: the composer and toolbar cards, chips and controls in white. */
-html[data-theme="light"] .detail-examples .mx-chat,
-html[data-theme="light"] .detail-examples .mx-toolbar-backdrop {
-  background: #ffffff;
-  border-color: transparent;
-  box-shadow: var(--mk-card-ring), var(--mk-card-drop);
-}
-html[data-theme="light"] .detail-examples .mx-chat-input::placeholder { color: rgba(78, 78, 78, 0.5); }
-html[data-theme="light"] .detail-examples .mx-plus,
-html[data-theme="light"] .detail-examples .mx-chip {
-  background: #ffffff;
-  box-shadow: var(--mk-chip);
-  color: #3f434a;
-}
-html[data-theme="light"] .detail-examples .mx-circle,
-html[data-theme="light"] .detail-examples .mx-dots,
-html[data-theme="light"] .detail-examples .mx-search,
-html[data-theme="light"] .detail-examples .mx-pill,
-html[data-theme="light"] .detail-examples .ex-metal-pill,
-html[data-theme="light"] .detail-examples .ex-metal-circle {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.08);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
-  color: #1d1d1d;
-}
-html[data-theme="light"] .detail-examples .mx-search svg { stroke: #6c6c6c; }
-html[data-theme="light"] .detail-examples .mx-plan { color: rgba(13, 13, 13, 0.45); }
-html[data-theme="light"] .detail-examples .mx-live { color: #6c6c6c; }
+.mock-goo-host[data-closed] [data-icon="x"],
+.mock-goo-host:not([data-closed]) [data-icon="start"] { opacity: 0; }
+.mock-phone-actions.mock-goo-host { gap: 18px; }
