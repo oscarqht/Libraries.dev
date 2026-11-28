@@ -1,7 +1,6 @@
 import { StrictMode, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
-import { useSiteTheme } from "./useSiteTheme";
-import { BorderBeam, type BorderBeamSize, type BorderBeamColorVariant } from "border-beam";
+import { BorderBeam, type BorderBeamSize, type BorderBeamColorVariant, type BorderBeamLook } from "border-beam";
 import {
   MockChatInput,
   MockIconButton,
@@ -64,6 +63,13 @@ const DEFAULT_SIZE_BY_FAMILY: Record<BeamFamily, BorderBeamSize> = {
   pulse: "pulse-inner",
 };
 
+/* How the beam is drawn: soft gradients, or pixels, each type with its own
+   tuned dither. */
+const LOOK_OPTIONS = [
+  { value: "glow", label: "Glow" },
+  { value: "dither", label: "Dither" },
+] as const;
+
 /* Two palettes here; the other six live in the Studio and show locked. */
 const COLOR_OPTIONS = [
   { value: "colorful", label: "Colorful" },
@@ -92,10 +98,10 @@ function DemoCard() {
 }
 
 function BeamPlayground() {
-  const theme = useSiteTheme();
   const [family, setFamily] = useState<BeamFamily>("rotate");
   const [size, setSize] = useState<BorderBeamSize>("md");
   const [colorVariant, setColorVariant] = useState<BorderBeamColorVariant>("colorful");
+  const [look, setLook] = useState<BorderBeamLook>("glow");
   /* The playground stage is paused on arrival, like every other library's:
      it only animates once you press Play. The examples above run on their
      own — they are the library introducing itself, not a control. */
@@ -111,6 +117,7 @@ function BeamPlayground() {
   /* Live snippet: current control state, props at their defaults omitted. */
   const props: string[] = [];
   if (size !== "md") props.push(` size="${size}"`);
+  if (look !== "glow") props.push(` look="${look}"`);
   if (colorVariant !== "colorful") props.push(` colorVariant="${colorVariant}"`);
   if (!active) props.push(" active={false}");
   const snippet = `<BorderBeam${props.join("")}>
@@ -124,13 +131,13 @@ function BeamPlayground() {
           setting, not for meeting the library. */}
       <div className="detail-examples">
         <div className="example-row-full">
-          <BorderBeam className="beam-host" size="md" colorVariant="colorful" theme={theme}>
+          <BorderBeam className="beam-host" size="md" colorVariant="colorful" theme="dark">
             <MockChatInput />
           </BorderBeam>
         </div>
         <div className="example-row-split">
           <div className="example-cell">
-            <BorderBeam className="beam-host" size="sm" colorVariant="colorful" theme={theme}>
+            <BorderBeam className="beam-host" size="sm" colorVariant="colorful" theme="dark">
               <MockIconButton />
             </BorderBeam>
           </div>
@@ -139,7 +146,7 @@ function BeamPlayground() {
               className="beam-host"
               size="line"
               colorVariant="colorful"
-              theme={theme}
+              theme="dark"
               duration={3.1}
               borderRadius={20}
             >
@@ -155,8 +162,9 @@ function BeamPlayground() {
         <div className="pg-stage" id="playground-stage" data-phone-dock="bottom">
           <BorderBeam
             size={size}
+            look={look}
             colorVariant={colorVariant}
-            theme={theme}
+            theme="dark"
             active={active}
             style={isPulseOutside ? PULSE_OUTSIDE_TUNED_VARS : undefined}
           >
@@ -181,6 +189,7 @@ function BeamPlayground() {
             onChange={setSize}
             extra={SIZES_LOCKED_BY_FAMILY[family]}
           />
+          <PgTabs label="Look" options={LOOK_OPTIONS} value={look} onChange={setLook} />
           <PgTabs
             label="Color"
             options={COLOR_OPTIONS}
@@ -190,6 +199,7 @@ function BeamPlayground() {
           />
           <StudioTeaser
             rows={[
+              { kind: "tabs", label: "Mood recognition", options: ["Off", "On", "Confused"] },
               { kind: "slider", label: "Duration", value: "1.96s", fill: 27 },
               { kind: "slider", label: "Corner radius", value: "16px", fill: 50 },
               { kind: "slider", label: "Brightness", value: "1.3\u00d7", fill: 47 },
