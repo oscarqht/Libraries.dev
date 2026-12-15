@@ -87,6 +87,7 @@
     get ppp() { return state.ppp; },
     get team() { return team; },
     get presets() { return presets; },
+    rollNumber: rollNumber,
   };
 
   // ── Purchasing-power parity ───────────────────────────────────────────────────
@@ -199,6 +200,73 @@
       } else if (!state.authenticated && signout) {
         signout.remove();
       }
+
+      // "Download models" between Account and Sign out.
+      var dl = document.getElementById("pm-downloads");
+      if (state.authenticated && !dl) {
+        dl = document.createElement("a");
+        dl.className = "tl-menu-item";
+        dl.id = "pm-downloads";
+        dl.href = "/download.html";
+        dl.setAttribute("role", "menuitem");
+        dl.innerHTML = '<span class="tl-menu-item-label">Download models</span>';
+        signin.parentNode.insertBefore(dl, signin.nextSibling);
+      } else if (!state.authenticated && dl) {
+        dl.remove();
+      }
+
+      // "Join for free" first in the menu, above "Sign in", while signed out:
+      // a free account (signup "site"), no purchase needed.
+      var signup = document.getElementById("pm-signup");
+      if (!state.authenticated && !signup) {
+        signup = document.createElement("div");
+        signup.className = "tl-menu-item";
+        signup.id = "pm-signup";
+        signup.setAttribute("role", "menuitem");
+        signup.setAttribute("tabindex", "0");
+        signup.innerHTML = '<span class="tl-menu-item-label">Join for free</span>';
+        signup.addEventListener("click", function (e) {
+          e.preventDefault();
+          signIn({ signup: "site", title: "Join for free", sub: "Get access to the latest models\nand libraries." });
+        });
+        signin.parentNode.insertBefore(signup, signin.parentNode.firstChild);
+      } else if (state.authenticated && signup) {
+        signup.remove();
+      }
+    }
+    // Mobile menu: the same "Join for free", above "Sign in", while signed
+    // out (phones have no 3-dot menu). The href is the fallback.
+    var mobileSigninCta = document.getElementById("mobile-signin");
+    var mobileJoin = document.getElementById("mobile-join");
+    if (mobileSigninCta && !state.authenticated && !mobileJoin) {
+      // Styled here, not in site.css: pro, account and success inline their
+      // own menu CSS. The site's blue (the hero's Get full access); Sign in
+      // follows 8px under. The html prefix outranks those inlined copies.
+      if (!document.getElementById("mobile-join-style")) {
+        var joinStyle = document.createElement("style");
+        joinStyle.id = "mobile-join-style";
+        joinStyle.textContent =
+          'html .mobile-menu-cta.mobile-menu-cta--join,html[data-theme="dark"] .mobile-menu-cta.mobile-menu-cta--join{background:#0071fc;color:#fff}' +
+          'html .mobile-menu-cta.mobile-menu-cta--join:hover,html[data-theme="dark"] .mobile-menu-cta.mobile-menu-cta--join:hover{background:#1a7dff}' +
+          'html .mobile-menu-cta.mobile-menu-cta--join:active,html[data-theme="dark"] .mobile-menu-cta.mobile-menu-cta--join:active{background:#0063e0}' +
+          ".mobile-menu-cta--join+.mobile-menu-cta{margin-top:8px}";
+        document.head.appendChild(joinStyle);
+      }
+      mobileJoin = document.createElement("a");
+      mobileJoin.className = "mobile-menu-cta mobile-menu-cta--join";
+      mobileJoin.id = "mobile-join";
+      mobileJoin.href = "/pro.html";
+      mobileJoin.textContent = "Join for free";
+      mobileJoin.addEventListener("click", function (e) {
+        e.preventDefault();
+        // site.js closes the mobile menu on Escape.
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        if (state.authenticated) location.href = "account.html";
+        else signIn({ signup: "site", title: "Join for free", sub: "Get access to the latest models\nand libraries." });
+      });
+      mobileSigninCta.parentNode.insertBefore(mobileJoin, mobileSigninCta);
+    } else if (state.authenticated && mobileJoin) {
+      mobileJoin.remove();
     }
     // 3-dot "More" button becomes the user's avatar while signed in
     // (Figma 1425:38996) — the menu behind it stays the same and already
@@ -267,6 +335,9 @@
     if (footerLink) {
       footerLink.textContent = state.authenticated ? "Account" : "Sign in";
     }
+    // Signed in, the Free card's CTA leads to the account instead of a sign-up.
+    var freeCta = document.querySelector('.pro-price-cta[data-plan="free"]');
+    if (freeCta) freeCta.textContent = state.authenticated ? "Go to account" : "Join for free";
     // CTAs reflect entitlement: entitled users manage their plan instead of
     // buying. A Business seat sees Pro as included; a Pro subscriber is
     // offered the upgrade to Business.
@@ -283,6 +354,13 @@
         if (teamCta) { teamCta.textContent = "Upgrade to Business"; teamCta.removeAttribute("data-action"); }
       }
     }
+  }
+
+  // Free plan: a free account (signup "site"), as the menu's "Join for free".
+  // Signed in, there is nothing to start, so the card leads to the account.
+  function startFree() {
+    if (state.authenticated) { location.href = "account.html"; return; }
+    signIn({ signup: "site", title: "Join for free", sub: "Get access to the latest models\nand libraries." });
   }
 
   function selectedBilling() {
@@ -326,6 +404,8 @@
     setBusy(cta, true);
     var promo = urlPromoCode();
     if (promo) payload.code = promo;
+    // Bought from this version of the site (privacy.html: product email).
+    payload.promo = true;
     apiJSON("/checkout", "POST", payload)
       .then(function (data) {
         if (data && data.url) location.href = data.url;
@@ -370,10 +450,17 @@
   // always opens in the browser that asked. Optional deviceCode ties the login
   // to a device-activate flow; inviteToken makes signing in accept a team invite.
   // (Name kept from the magic-link era so existing pages keep working.)
-  function magicLink(email, deviceCode, inviteToken) {
+  // `extra.signup` ("model:magnet") lets an address with no plan get a free
+  // account.
+  function magicLink(email, deviceCode, inviteToken, extra) {
     var body = { email: (email || "").trim() };
     if (deviceCode) body.device_code = deviceCode;
     if (inviteToken) body.invite_token = inviteToken;
+    // `promo`: the sign-up box's email choice, false = refused.
+    if (extra && extra.signup) {
+      body.signup = extra.signup;
+      if (typeof extra.promo === "boolean") body.promo = extra.promo;
+    }
     return apiJSON("/auth/code/request", "POST", body);
   }
   // Exchange email + typed code for a session in THIS browser.
@@ -433,10 +520,182 @@
   }
 
   // ── Sign-in modal ──────────────────────────────────────────────────────────
+  // ── Spinning counter (transitions-dev 26) ─────────────────────────────────────
+  // The Transitions.dev sign-up box's number: each digit is a drum of 0-9 that
+  // rolls to its target and lands with a spring. The leading digits stay still;
+  // the last two roll up from 0. Used by the sign-up box each time it opens and
+  // by the home page's installs badge, once, as the page opens (index.html).
+  var REEL = { step: 50 * Math.PI / 180, enterMs: 120, fadeEnd: 1.8, landAt: 0.6, arriveAt: 0.29, clearMs: 200,
+    stepDur: 130, stagger: 90, sideScale: 0.7, sideOpacity: 0.17, centerScale: 0.9, anticDur: 100, anticScale: 0.94, landDur: 740, landPeak: 1.03 };
+  function reelBezier(x1, y1, x2, y2) {
+    function at(a, b, t) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for (var i = 0; i < 20; i++) { if (at(x1, x2, t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return at(y1, y2, t);
+    };
+  }
+  var reelEase = reelBezier(0.35, -0.02, 0.43, 1);
+  function reelSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function reelWave(s) { return s >= 1 ? 0 : Math.exp(-3 * s) * Math.cos(3 * Math.PI * s) * (1 - s); }
+  var REEL_TROUGH = (function () { var low = 0; for (var i = 1; i < 400; i++) low = Math.min(low, reelWave(i / 400)); return -low; })();
+  function reelRest(col, digit) {
+    col.cells.forEach(function (cell, d) {
+      cell.style.transform = "none"; cell.style.filter = "none"; cell.style.zIndex = "";
+      cell.style.opacity = d === digit ? "1" : "0";
+    });
+  }
+  function reelLook(dist, middle) {
+    var angle = Math.min(dist * REEL.step, Math.PI / 2);
+    var face = (Math.cos(angle) - Math.cos(REEL.step)) / (1 - Math.cos(REEL.step));
+    return {
+      angle: angle,
+      scale: REEL.sideScale + (middle - REEL.sideScale) * face,
+      back: dist <= 1 ? 1 + (REEL.sideOpacity - 1) * dist : REEL.sideOpacity * (1 - (dist - 1) / (REEL.fadeEnd - 1)),
+    };
+  }
+  function reelPlace(col, pos, spread, middle, o, land) {
+    var radius = o.offset / Math.sin(REEL.step);
+    col.cells.forEach(function (cell, d) {
+      var p = (((d - pos) % 10) + 10) % 10;
+      if (p > 5) p -= 10;
+      var dist = Math.abs(p);
+      if (dist >= REEL.fadeEnd) { cell.style.opacity = "0"; return; }
+      var l = reelLook(dist, middle);
+      var y = (p < 0 ? 1 : -1) * radius * Math.sin(l.angle);
+      var blur = (o.centerBlur + (o.sideBlur - o.centerBlur) * Math.min(dist, 1)) * spread;
+      var away = Math.max(0, Math.min(1, (dist - 0.3) / 0.5));
+      var opacity = l.back * (1 - (1 - spread) * away);
+      var scale = l.scale, z = 100 - Math.round(dist * 10);
+      if (land && d === col.digit) { y = y * land.arrive + land.lift; scale = land.scale; opacity = land.opacity; z = 200; }
+      cell.style.transform = "translateY(" + y.toFixed(2) + "px) scale(" + scale.toFixed(4) + ")";
+      cell.style.filter = blur > 0.01 ? "blur(" + blur.toFixed(2) + "px)" : "none";
+      cell.style.opacity = opacity.toFixed(3);
+      cell.style.zIndex = String(z);
+    });
+  }
+  function injectReelStyle() {
+    if (document.getElementById("tp-reel-base")) return;
+    var s = document.createElement("style");
+    s.id = "tp-reel-base";
+    s.textContent =
+      // Boxes take the text's own line height, so the number keeps the baseline
+      // of the word beside it.
+      ".tp-reel{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums}" +
+      ".tp-reel-col{position:relative;display:inline-block}" +
+      ".tp-reel-sizer{visibility:hidden}" +
+      ".tp-reel-digit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,filter,opacity}" +
+      ".tp-reel-sep{display:inline-block}";
+    document.head.appendChild(s);
+  }
+  // Writes n into el, rolling its last two digits. The drums are only there
+  // while they move: at rest el holds plain text again.
+  function rollNumber(el, n) {
+    injectReelStyle();
+    if (el.__reelStop) el.__reelStop();
+    var str = n.toLocaleString("en-US");
+    el.classList.add("tp-reel");
+    function settle() {
+      el.__reelStop = null;
+      el.removeAttribute("role");
+      el.removeAttribute("aria-label");
+      el.textContent = str;
+    }
+    if (n % 100 === 0 || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { settle(); return; }
+    var fromStr = (n - (n % 100)).toLocaleString("en-US");
+    el.replaceChildren();
+    var cols = [];
+    [].forEach.call(str, function (ch, i) {
+      if (ch === fromStr[i]) {
+        var still = document.createElement("span");
+        still.className = "tp-reel-sep";
+        still.setAttribute("aria-hidden", "true");
+        still.textContent = ch;
+        el.appendChild(still);
+        return;
+      }
+      var col = document.createElement("span");
+      col.className = "tp-reel-col";
+      var sizer = document.createElement("span");
+      sizer.className = "tp-reel-sizer";
+      sizer.textContent = "0";
+      col.appendChild(sizer);
+      var cells = [];
+      for (var d = 0; d < 10; d++) {
+        var cell = document.createElement("span");
+        cell.className = "tp-reel-digit";
+        cell.setAttribute("aria-hidden", "true");
+        cell.textContent = String(d);
+        col.appendChild(cell);
+        cells.push(cell);
+      }
+      el.appendChild(col);
+      cols.push({ cells: cells, digit: +ch, from: +fromStr[i] });
+    });
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", str);
+    cols.forEach(function (c) { reelRest(c, c.from); });
+    // Lengths are in em, so they follow the text size.
+    var fs = parseFloat(getComputedStyle(el).fontSize) || 13;
+    var o = { offset: 0.52 * fs, sideBlur: Math.max(0.067 * fs, 0.171 * fs - 2.1), centerBlur: 0.042 * fs, anticLift: 0.125 * fs };
+    var t0 = performance.now(), raf = 0;
+    function tick() {
+      var t = performance.now() - t0, running = false;
+      cols.forEach(function (c, order) {
+        if (c.done) return;
+        var local = t - order * REEL.stagger;
+        if (local <= 0) { running = true; return; }
+        var total = (c.digit - c.from + 10) % 10;
+        var pos = c.from + total * reelEase(local / (total * REEL.stepDur));
+        var enter = Math.min(1, local / REEL.enterMs);
+        if (c.landAt === undefined && c.from + total - pos < REEL.landAt) c.landAt = t;
+        var since = c.landAt === undefined ? -1 : t - c.landAt;
+        if (since >= REEL.anticDur + REEL.landDur) { reelRest(c, c.digit); c.done = true; return; }
+        running = true;
+        var middle = 1 + (REEL.centerScale - 1) * enter, spread = enter, land = null;
+        if (since >= 0) {
+          if (!c.landFrom) c.landFrom = reelLook(c.from + total - pos, middle);
+          var arrive = 1 - reelSmooth(since / (REEL.anticDur + REEL.landDur * REEL.arriveAt));
+          if (since < REEL.anticDur) {
+            var a = reelSmooth(since / REEL.anticDur);
+            land = { scale: c.landFrom.scale + (REEL.anticScale - c.landFrom.scale) * a, lift: -o.anticLift * a, opacity: c.landFrom.back + (1 - c.landFrom.back) * a, arrive: arrive };
+          } else {
+            var sp = since - REEL.anticDur, sn = sp / REEL.landDur, w = reelWave(sn);
+            land = { scale: sn < 1 / 6 ? 1 + (REEL.anticScale - 1) * w : 1 - ((REEL.landPeak - 1) * w) / REEL_TROUGH, lift: -o.anticLift * w, opacity: 1, arrive: arrive };
+            spread = 1 - Math.min(1, sp / REEL.clearMs);
+          }
+        }
+        reelPlace(c, pos, spread, middle, o, land);
+      });
+      if (running) raf = requestAnimationFrame(tick);
+      else settle();
+    }
+    el.__reelStop = function () { cancelAnimationFrame(raf); };
+    tick();
+  }
+
   // Minimal, reusable email → magic-link dialog (placeholder styling; restyle later).
   // Replaces the old prompt()/alert() flow. Injected once, reused across pages.
   var modalEl = null, lastFocus = null;
 
+  // The sign-up box's members count. Asked for as a signed-out page loads, so
+  // the box opens with its line in place; a public number, so local dev reads
+  // production's too.
+  var people = 0, onPeople = null;
+  function loadPeople() {
+    fetch("https://api.libraries.dev/stats", { priority: "low" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.users) return;
+        people = d.users;
+        if (onPeople) onPeople();
+      })
+      .catch(function () {});
+  }
+
+  var modalOpts = {};
   function ensureAuthModal() {
     if (modalEl) return modalEl;
     injectModalStyle();
@@ -451,6 +710,9 @@
       '<div class="tp-modal-backdrop" data-tp-close></div>' +
       '<div class="tp-modal-card" role="dialog" aria-modal="true" aria-labelledby="tp-modal-title">' +
         '<button type="button" class="tp-modal-x" aria-label="Close" data-tp-close>&times;</button>' +
+        // Sign-up only: how many people are on Libraries.dev (GET /stats), as in
+        // the Transitions.dev box; its last two digits roll in on each opening.
+        '<p class="tp-modal-people" data-people hidden><span data-people-num></span><span class="tp-modal-people-dim">members</span></p>' +
         '<p class="tp-modal-intro" id="tp-modal-title">Enter your email address' +
           '<span class="tp-modal-intro-muted" data-step-sub>The one you used at checkout.</span></p>' +
         '<form class="tp-modal-form" novalidate>' +
@@ -471,6 +733,11 @@
         '</form>' +
         '<p class="tp-modal-note" role="status" hidden></p>' +
         '<p class="tp-modal-foot">No access? <a href="pro.html">Get Pro</a></p>' +
+        // Sign-up only: the right to refuse product email, offered as the
+        // address is given (privacy.html).
+        '<label class="tp-modal-choice" data-promo hidden><input type="checkbox" /><span>Don\u2019t email me about new releases and plans</span></label>' +
+        '<p class="tp-modal-legal">By continuing, you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> ' +
+          'and acknowledge our <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</p>' +
       "</div>";
     document.body.appendChild(modalEl);
 
@@ -486,15 +753,29 @@
     var emailForm = modalEl.querySelector(".tp-modal-form:not(.tp-modal-code-form)");
     var codeFormEl = modalEl.querySelector(".tp-modal-code-form");
     var titleEl = modalEl.querySelector(".tp-modal-intro");
+    var peopleEl = modalEl.querySelector("[data-people]");
+    var peopleNum = modalEl.querySelector("[data-people-num]");
+    var peopleWanted = false;
+    function paintPeople(show) {
+      peopleWanted = show;
+      peopleEl.hidden = !(show && people);
+      if (show && people) rollNumber(peopleNum, people);
+    }
+    onPeople = function () {
+      if (peopleWanted && !modalEl.hasAttribute("hidden")) paintPeople(true);
+    };
+    if (!people) loadPeople();
     function showStep(step, email) {
       var code = step === "code";
       emailForm.hidden = code;
       codeFormEl.hidden = !code;
-      titleEl.firstChild.nodeValue = code ? "Enter one-time password" : "Enter your email address";
+      modalEl.querySelector("[data-promo]").hidden = code || !modalOpts.signup;
+      paintPeople(!code && !!modalOpts.signup);
+      titleEl.firstChild.nodeValue = code ? "Enter one-time password" : (modalOpts.title || "Enter your email address");
       var sub = titleEl.querySelector("[data-step-sub]");
       if (sub) sub.textContent = code
         ? "We sent it to " + (email || "your inbox") + "."
-        : "The one you used at checkout.";
+        : (modalOpts.sub || "The one you used at checkout.");
       var focusEl = modalEl.querySelector(code ? "#tp-modal-code" : "#tp-modal-email");
       setTimeout(function () { if (focusEl) focusEl.focus(); }, 0);
     }
@@ -536,16 +817,49 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setError(true); input.focus(); return; }
       setError(false);
       btn.disabled = true; btn.textContent = "Sending…";
-      magicLink(email)
+      var extra = {
+        signup: modalOpts.signup,
+        promo: !modalEl.querySelector("[data-promo] input").checked,
+      };
+      // A dropped request (flaky network, a blocker) gets one quiet retry
+      // before the person sees anything.
+      magicLink(email, null, null, extra)
+        .catch(function () {
+          return new Promise(function (r) { setTimeout(r, 800); })
+            .then(function () { return magicLink(email, null, null, extra); });
+        })
         .then(function (data) {
           // apiJSON resolves on any status, so a refusal arrives here, not in
           // .catch — without this the modal promised an email that was never
           // sent.
           if (data && data.error === "no_plan") {
+            // No account for this address: say so, and offer the free
+            // sign-up with the address already filled in.
             setModalNote(note,
-              "No Libraries.dev plan is attached to that email.\n" +
-              "Bought Pro with a different address? Try that one — otherwise pick a plan to get started.",
+              "No Libraries.dev account uses that email. Bought Pro with a different address? Try that one, or join for free.",
               "err");
+            var join = document.createElement("button");
+            join.type = "button";
+            join.className = "tp-modal-note-action";
+            join.textContent = "Join for free with this email";
+            join.addEventListener("click", function () {
+              openAuthModal({ signup: "site", title: "Join for free", sub: "Get access to the latest models\nand libraries.", email: email });
+            });
+            note.appendChild(document.createElement("br"));
+            note.appendChild(join);
+            return;
+          }
+          if (data && (data.error === "invalid_email" || data.error === "email_undeliverable" || data.error === "email_ascii")) {
+            setError(true);
+            setModalNote(note, "That email address doesn’t look right. Please check it.", "err");
+            return;
+          }
+          if (data && (data.error === "rate_limited" || data.error === "too_many_requests")) {
+            setModalNote(note, "Too many tries in a row. Wait a minute, then send the code again.", "err");
+            return;
+          }
+          if (data && data.error) {
+            setModalNote(note, "Couldn’t send the code. Please try again in a minute.", "err");
             return;
           }
           // The step itself already says an email was sent and to which address;
@@ -553,7 +867,9 @@
           setModalNote(note, "", "");
           if (modalEl.__showStep) modalEl.__showStep("code", email);
         })
-        .catch(function () { setModalNote(note, "Couldn’t send the code. Please try again.", "err"); })
+        .catch(function () {
+          setModalNote(note, "Couldn’t reach Libraries.dev. Check your connection, or allow libraries.dev in your ad or content blocker, then try again.", "err");
+        })
         .finally(function () { btn.disabled = false; btn.textContent = "Send code"; });
     });
 
@@ -573,7 +889,13 @@
         .then(function (r) {
           if (r && r.ok) {
             setModalNote(note, "Signed in.", "ok");
-            return refreshMe().then(function () { closeAuthModal(); });
+            var done = modalOpts.onSignedIn;
+            // Join for free (no action to resume) goes on to the welcome page.
+            var welcome = !done && modalOpts.signup === "site";
+            return refreshMe().then(function () {
+              if (welcome) { location.href = "/welcome.html"; return; }
+              closeAuthModal(); if (done) done();
+            });
           }
           cErr.textContent = r && r.error === "too_many_attempts"
             ? "Too many tries — request a fresh code."
@@ -593,10 +915,15 @@
     note.setAttribute("data-kind", kind || "");
   }
 
+  // opts: { email?, step?, signup?, title?, sub?, onSignedIn? }. With `signup`
+  // the box creates a free account (title and sub-line say what for) and
+  // drops the "Get Pro" footer.
   function openAuthModal(opts) {
     var m = ensureAuthModal();
+    modalOpts = opts || {};
     lastFocus = document.activeElement;
     setModalNote(m.querySelector(".tp-modal-note"), "", "");
+    m.querySelector(".tp-modal-foot").hidden = !!modalOpts.signup;
     if (opts && opts.email) m.querySelector("#tp-modal-email").value = opts.email;
     if (m.__showStep) m.__showStep(opts && opts.step === "code" ? "code" : "email", opts && opts.email);
     m.classList.remove("is-closing");
@@ -649,12 +976,17 @@
       ".tp-modal-x:hover{opacity:.9}" +
       ".tp-modal-x:active{scale:.9}" +
       ".tp-modal-intro{margin:0;font-size:16px;line-height:24.2px;font-weight:400;padding-right:20px}" +
-      ".tp-modal-intro-muted{color:#8a8a8a;display:block}" +
+      // Members: plain muted text, number and word in one color.
+      ".tp-modal-people{margin:0 0 -19px;color:#8a8a8a;font-size:13px;font-weight:400;line-height:16px;font-variant-numeric:tabular-nums}" +
+      ".tp-modal-people[hidden]{display:none}" +
+      ".tp-modal-people-dim{margin-left:4px}" +
+      // pre-line: a sub-line may set its own break ("\n").
+      ".tp-modal-intro-muted{color:#8a8a8a;display:block;white-space:pre-line}" +
       ".tp-modal-form{display:flex;flex-direction:column;gap:12px}" +
       // An author display rule outranks the UA [hidden] style, so every element
       // this modal toggles needs its own companion rule. Without it the code
       // form was permanently on screen.
-      ".tp-modal-form[hidden],.tp-modal-note[hidden],.tp-modal-error[hidden]{display:none}" +
+      ".tp-modal-form[hidden],.tp-modal-note[hidden],.tp-modal-error[hidden],.tp-modal-foot[hidden]{display:none}" +
       ".tp-modal-field{display:flex;flex-direction:column;gap:6px}" +
       ".tp-modal-label{font-size:13px;line-height:1.4;color:#4d4d4d}" +
       'html[data-theme="dark"] .tp-modal-label{color:#b5b5b5}' +
@@ -663,6 +995,9 @@
       "background:#fff;border:1px solid #dcdcdc;border-radius:60px;outline:none;" +
       "will-change:transform;transition:border-color 120ms ease}" +
       ".tp-modal-input::placeholder{color:#828282}" +
+      // 16px on phones and touch screens, so iOS Safari does not zoom the
+      // page when a field takes focus (as on Transitions.dev).
+      "@media (max-width:767px),(pointer:coarse){.tp-modal-input{font-size:16px}}" +
       ".tp-modal-input:focus{border:1.5px solid #585858;padding-left:11.5px}" +
       ".tp-modal-input.is-error,.tp-modal-input.is-error:focus{border:1.5px solid #e23014;padding-left:11.5px}" +
       'html[data-theme="dark"] .tp-modal-input{background:#151517;color:#f2f2f2;border-color:#3a3a3d}' +
@@ -684,10 +1019,24 @@
       ".tp-modal-note{margin:0;font-size:13px;line-height:1.4}" +
       '.tp-modal-note[data-kind="ok"]{color:#16a34a}' +
       '.tp-modal-note[data-kind="err"]{color:#d62b11}' +
+      ".tp-modal-note-action{margin-top:6px;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--tp-modal-text,#17181c);text-decoration:underline;text-underline-offset:2px;cursor:pointer}" +
+      'html[data-theme="dark"] .tp-modal-note-action{color:#e5e5e5}' +
       ".tp-modal-foot{margin:0;font-size:13px;line-height:16px;color:#17181c}" +
       ".tp-modal-foot a{color:inherit;font-weight:500;text-decoration:none}" +
       ".tp-modal-foot a:hover{text-decoration:underline}" +
       'html[data-theme="dark"] .tp-modal-foot{color:#e5e5e5}' +
+      // Sign-up's email choice, sitting with the legal line under it.
+      ".tp-modal-choice{display:flex;align-items:center;gap:8px;width:fit-content;margin:-12px 0 0;font-size:12px;line-height:17px;color:#767676;cursor:pointer}" +
+      ".tp-modal-choice[hidden]{display:none}" +
+      ".tp-modal-choice input{flex:none;width:14px;height:14px;margin:0;accent-color:#17181c;cursor:pointer}" +
+      'html[data-theme="dark"] .tp-modal-choice{color:#8a8a8a}' +
+      'html[data-theme="dark"] .tp-modal-choice input{accent-color:#f2f2f2;color-scheme:dark}' +
+      // Terms and Privacy, on both steps. Pulled up to sit with what it follows.
+      ".tp-modal-legal{margin:-12px 0 0;font-size:12px;line-height:17px;color:#767676}" +
+      ".tp-modal-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}" +
+      ".tp-modal-legal a:hover{color:#17181c}" +
+      'html[data-theme="dark"] .tp-modal-legal{color:#8a8a8a}' +
+      'html[data-theme="dark"] .tp-modal-legal a:hover{color:#f2f2f2}' +
       // Error-state-shake (transitions-dev 12) on invalid submit.
       ".tp-modal-input.is-shaking{animation:tp-shake 280ms linear}" +
       "@keyframes tp-shake{" +
@@ -745,8 +1094,10 @@
         e.preventDefault();
         if (cta.getAttribute("aria-disabled") === "true") return;
         var action = cta.getAttribute("data-action");
+        var plan = cta.getAttribute("data-plan");
         if (action === "portal") startPortal();
-        else startCheckout(cta.getAttribute("data-plan"), cta);
+        else if (plan === "free") startFree();
+        else startCheckout(plan, cta);
       });
     });
     var signin = document.getElementById("pm-signin");
@@ -802,9 +1153,13 @@
       // `resolved` is still false, so nothing treats this as authoritative, and
       // /me re-locks the moment it disagrees.
       document.dispatchEvent(new CustomEvent("pro:me", { detail: state }));
+    } else {
+      // No cache: paint signed out (the menu's "Sign up") until /me answers.
+      paintAuth();
     }
     mountProBadges();
     wireProCopy();
+    if (!state.authenticated) loadPeople();
     refreshMe();
     refreshGeo();
   }

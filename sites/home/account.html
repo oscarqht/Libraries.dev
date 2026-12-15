@@ -68,10 +68,10 @@
   <meta property="og:description" content="Manage your Libraries Pro plan — billing and team seats." />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:image" content="https://libraries.dev/assets/og-image.jpg" />
+  <meta property="og:image" content="https://libraries.dev/assets/og-image.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta name="twitter:image" content="https://libraries.dev/assets/og-image.jpg" />
+  <meta name="twitter:image" content="https://libraries.dev/assets/og-image.jpg?v=2" />
   <meta name="twitter:title" content="Account · Libraries.dev" />
   <meta name="twitter:description" content="Manage your Libraries Pro plan — billing and team seats." />
 
@@ -93,7 +93,8 @@
   <script>
     /* ─────────────────────────────────────────────────────────────
        DEV-ONLY signed-in preview. Opt in with ?mock=1 (Pro yearly
-       owner). Variants: ?mock=monthly, ?mock=member. Without the flag
+       owner). Variants: ?mock=monthly, ?mock=member, ?mock=canceled,
+       ?mock=pastdue. Without the flag
        this does nothing, so the real signed-out gate is untouched in
        production. Installs a fetch() shim (before pro-client.js runs)
        that answers the Pro API from static data — so the whole normal
@@ -105,16 +106,17 @@
       var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
       if (!mock || !local) return;
 
-      var monthly = mock === "monthly";
+      var lapsed = mock === "canceled" || mock === "pastdue";
+      var monthly = mock === "monthly" || lapsed;
       var isMember = mock === "member";
 
       var me = {
         authenticated: true,
         email: "jakub@libraries.dev",
-        entitlements: { pro: true },
+        entitlements: { pro: !lapsed },
         subscription: {
           interval: monthly ? "month" : "year",
-          status: "active",
+          status: mock === "canceled" ? "canceled" : mock === "pastdue" ? "past_due" : "active",
           cancel_at_period_end: false,
           current_period_end: Date.now() + 1000 * 60 * 60 * 24 * 300
         }
@@ -1617,11 +1619,9 @@
 
     /* ─── Footer (Figma 2332:3466) ────────────────────────────── */
     .footer {
-      /* Matches the homepage card grid's rendered width (320px × 3 +
-         24px × 2 gaps = 1008px) so the footer's edges line up with the
-         content above it, site-wide. */
+      /* Spans the .app column like .site-nav-inner, so its edges line up
+         with the top bar's brand and actions. */
       width: 100%;
-      max-width: 1008px;
       margin: 112px auto 0;
       padding: 0 0 40px;
       font-family: var(--font-sans);
@@ -4562,7 +4562,7 @@
       display: flex; align-items: center; width: 100%; height: 32px; padding: 0 12px;
       border: 0; background: transparent; border-radius: 12px; cursor: pointer;
       font-family: var(--font-sans); font-weight: 400; font-size: 13px; line-height: 16px;
-      color: var(--text); text-align: left;
+      color: var(--text); text-align: left; text-decoration: none; box-sizing: border-box; white-space: nowrap;
     }
     /* The base `display: flex` outranks the [hidden] UA rule, so hide explicitly
        (e.g. Members is hidden for solo plans; Cancel/Adjust for lifetime). */
@@ -4810,6 +4810,7 @@
       .team-invite-row .btn-dark { flex: 1 1 auto; }
     }
   </style>
+  <link rel="stylesheet" href="/assets/nav-products.css" />
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -4827,9 +4828,15 @@
             <span class="brand-word"><span class="brand-word-strong">Libraries</span><span class="brand-word-dim">.dev</span></span>
           </a>
           <nav class="site-nav-menu" aria-label="Primary">
-            <a class="nav-pill" href="/beam.html">Libraries</a>
+            <div class="nav-products" data-nav-products>
+              <button type="button" class="nav-pill nav-products-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-products-menu">Products<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.46967 6.46967C4.76256 6.17678 5.23744 6.17678 5.53033 6.46967L8 8.93934L10.4697 6.46967C10.7626 6.17678 11.2374 6.17678 11.5303 6.46967C11.8232 6.76256 11.8232 7.23744 11.5303 7.53033L8.53033 10.5303C8.23744 10.8232 7.76256 10.8232 7.46967 10.5303L4.46967 7.53033C4.17678 7.23744 4.17678 6.76256 4.46967 6.46967Z"/></svg></button>
+              <div class="tl-menu t-dropdown nav-products-menu" id="nav-products-menu" role="menu" aria-label="Products">
+                <a class="tl-menu-item nav-products-item" role="menuitem" href="/beam.html"><span class="nav-products-name">Libraries</span><span class="nav-products-hint">UI effects for AI interfaces</span></a>
+                <a class="tl-menu-item nav-products-item" role="menuitem" href="/magnetic.html"><span class="nav-products-name">Models<span class="nav-new-badge">New</span></span><span class="nav-products-hint">On-device intelligence for your UI</span></a>
+                <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html"><span class="nav-products-name">Skill</span><span class="nav-products-hint">Teach your coding agent every library</span></a>
+              </div>
+            </div>
             <a class="nav-pill" href="/how-to-use.html">How to use</a>
-            <a class="nav-pill" href="/skill.html">Skill</a>
             <a class="nav-pill nav-pill--pricing" href="/pro.html">Pricing</a>
             <a class="nav-pill" href="/studio.html">Studio <span class="nav-pill-pro">Pro</span></a>
           </nav>
@@ -4910,11 +4917,13 @@
       <div class="mobile-menu-backdrop" id="mobile-menu-backdrop"></div>
       <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
         <ul class="mobile-menu-list">
+          <li class="mobile-menu-group" aria-hidden="true">Products</li>
           <li><a class="mobile-menu-link mobile-menu-link--1" href="/beam.html">Libraries</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--2" href="/how-to-use.html">How to use</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--2" href="/magnetic.html">Models<span class="nav-new-badge">New</span></a></li>
           <li><a class="mobile-menu-link mobile-menu-link--3" href="/skill.html">Skill</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--4" href="/studio.html">Studio</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--5 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--4" href="/how-to-use.html">How to use</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--5" href="/studio.html">Studio</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--6 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
         </ul>
         <a class="mobile-menu-cta" id="mobile-signin" href="/pro.html">Sign in</a>
       </nav>
@@ -4928,6 +4937,7 @@
         <nav class="account-sidebar-nav">
           <button type="button" class="account-nav-item is-active" data-acc-tab="account">Account</button>
           <button type="button" class="account-nav-item" data-acc-tab="members" id="acc-nav-members" hidden>Members</button>
+          <a class="account-nav-item" href="/download.html">Download models</a>
         </nav>
       </aside>
 
@@ -4970,6 +4980,13 @@
             <div class="settings-row">
               <span class="settings-label">Email</span>
               <span class="settings-value" id="acc-email"></span>
+            </div>
+            <div class="settings-row" id="acc-emails-row" hidden>
+              <span class="settings-label">
+                Product emails
+                <span class="settings-sub">New releases, models and our plans. Sign-in codes and email about your account always arrive.</span>
+              </span>
+              <button type="button" class="row-btn" id="acc-emails">Turn off</button>
             </div>
             <div class="settings-row">
               <span class="settings-label">
@@ -5046,7 +5063,7 @@
             </span>
             <span class="brand-word"><span class="brand-word-strong">Libraries</span><span class="brand-word-dim">.dev</span></span>
           </a>
-          <p class="footer-tagline">High-crafted UI libraries for AI agents</p>
+          <p class="footer-tagline">Libraries and models for next-gen UI</p>
         </div>
         <nav class="footer-cols" aria-label="Footer">
           <div class="footer-col">
@@ -5055,6 +5072,8 @@
             <a href="/orbs.html">Thinking orbs</a>
             <a href="/gooey.html">Gooey</a>
             <a href="/voice.html">Voice</a>
+            <a href="/voice-ring.html">Voice ring</a>
+            <a href="/waves.html">Distortion waves</a>
             <a href="/bots.html">Bot avatars</a>
             <a href="/metal.html">Metal</a>
             <a href="/image.html">Image</a>
@@ -5077,13 +5096,14 @@
       </div>
       <div class="footer-byline">
         <p class="footer-credit"><span class="footer-muted">Created by</span><a class="footer-name" href="https://x.com/jakubantalik" target="_blank" rel="noopener noreferrer">Jakub Antalik</a></p>
-        <p class="footer-thanks">Made with help from <a href="https://x.com/a_brinza" target="_blank" rel="noopener noreferrer">Alexandr Brinza</a> (Orbs) and <a href="https://x.com/mpetercak" target="_blank" rel="noopener noreferrer">Martin Petercak</a> (Metal)</p>
+        <p class="footer-thanks">Made with help from <a href="https://x.com/a_brinza" target="_blank" rel="noopener noreferrer">Alexandr Brinza</a> (Orbs)</p>
       </div>
     </footer>
   </main>
 
   <!-- Shared nav behaviors (burger, 3-dot, ⌘K palette, GitHub stars, copy buttons). -->
   <script src="/assets/site.js" defer></script>
+  <script src="/assets/nav-products.js" defer></script>
   <!-- Pro platform client: wires Sign in / account state to the API. -->
   <script src="/assets/pro-client.js" defer></script>
   <script>
@@ -5091,7 +5111,7 @@
       var TP = window.LibrariesPro;
       var el = function (id) { return document.getElementById(id); };
       var tabs = { account: el("acc-tab-account"), members: el("acc-tab-members") };
-      var navBtns = Array.prototype.slice.call(document.querySelectorAll(".account-nav-item"));
+      var navBtns = Array.prototype.slice.call(document.querySelectorAll(".account-nav-item[data-acc-tab]"));
 
       function setNote(id, msg, kind) {
         var n = el(id); if (!n) return;
@@ -5161,7 +5181,17 @@
           el("acc-plan-price").textContent = s.pro ? (yearly ? "$90" : "$9") : "—";
           el("acc-plan-per").textContent = s.pro ? (yearly ? "/yr" : "/mo") : "";
           var renew = "";
-          if (sub && sub.current_period_end) {
+          var subLive = sub && (sub.status === "active" || sub.status === "trialing" || sub.status === "past_due");
+          if (sub && !s.pro && (sub.status === "past_due" || sub.status === "unpaid")) {
+            // Payment failing and access already off: say what fixes it.
+            renew = "Your last payment didn't go through, so Pro is paused. Update your card in Stripe and it comes back.";
+          } else if (sub && sub.current_period_end && !subLive) {
+            // A cancelled subscription never renews, whatever its period end
+            // says. Access can still run to the end of a period that was paid.
+            renew = s.pro
+              ? "Your plan ends on " + fmtDate(sub.current_period_end) + " and won't renew."
+              : "Your subscription has ended" + (sub.current_period_end <= Date.now() ? " on " + fmtDate(sub.current_period_end) : "") + ".";
+          } else if (sub && sub.current_period_end) {
             renew = (sub.cancel_at_period_end
               ? "Your subscription ends on "
               : "Your subscription will auto renew on ") + fmtDate(sub.current_period_end) + ".";
@@ -5424,6 +5454,36 @@
       el("acc-cancel").addEventListener("click", portal);
       el("acc-portal").addEventListener("click", portal);
 
+      // Product emails: on or off for this account (/account/emails).
+      (function () {
+        var row = el("acc-emails-row"), btn = el("acc-emails"), on = false, asked = false;
+        function show() {
+          btn.textContent = on ? "Turn off" : "Turn on";
+          btn.setAttribute("aria-label", (on ? "Turn off" : "Turn on") + " product emails");
+          row.hidden = false;
+        }
+        function call(promo) {
+          return fetch(TP.apiBase + "/account/emails", promo === undefined
+            ? { credentials: "include" }
+            : { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ promo: promo }) })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (d) { on = !!d.promo; show(); });
+        }
+        function load(s) {
+          if (!s || !s.authenticated || !s.resolved || asked) return;
+          asked = true;
+          call().catch(function () { asked = false; });
+        }
+        document.addEventListener("pro:me", function (e) { load(e.detail); });
+        if (TP && TP.state) load(TP.state);
+        btn.addEventListener("click", function () {
+          btn.disabled = true;
+          call(!on)
+            .catch(function () { setNote("acc-note", "Couldn't save the email setting. Please try again.", "err"); })
+            .then(function () { btn.disabled = false; });
+        });
+      })();
+
       // Studio agent analytics opt-out. Kept in this browser (no account
       // field): the record it governs carries no identifier, so there is
       // nothing server-side to attach the choice to. The Studio reads this
@@ -5470,5 +5530,7 @@
   </script>
   <!-- GoatCounter: privacy-friendly page views, no cookies. -->
   <script data-goatcounter="https://libraries.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <!-- PostHog: page views only, no cookies (public/posthog.js). -->
+  <script src="/posthog.js" async></script>
 </body>
 </html>

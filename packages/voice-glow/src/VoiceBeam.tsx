@@ -2,6 +2,7 @@ import {
   forwardRef,
   useId,
   useEffect,
+  useLayoutEffect,
   useState,
   useCallback,
   useMemo,
@@ -12,10 +13,10 @@ import {
   type MutableRefObject,
 } from 'react';
 import type { VoiceBeamProps, VoiceBeamTheme } from './types';
-import { themePresets, generateVoiceBeamCSS } from './styles';
-import { registerVoiceInstance, type VoiceDriverConfig } from './voiceDriver';
-import { resolveVoiceDefaults, resolveVoiceStyle } from './presets';
-import { toTriple } from './color';
+import { themePresets, voicePalettes, generateVoiceBeamCSS } from './styles';
+import { registerVoiceInstance, releaseVoicePixels, resetVoiceLevel, summonVoicePixels, type VoiceDriverConfig } from './voiceDriver';
+import { pixelDomeDefault, pixelDustDefault, pixelGlowDefault, resolveVoiceDefaults, resolveVoiceStyle } from './presets';
+import { parseRgb, toTriple } from './color';
 
 /** Band colour defaults per theme, as `r, g, b` triples. */
 const BAND_COLORS = {
@@ -47,6 +48,20 @@ const CANVAS_FILTER = (() => {
   const ctx = document.createElement('canvas').getContext('2d');
   return !!ctx && typeof (ctx as { filter?: unknown }).filter === 'string';
 })();
+
+/* Mosaic, dots and lines moved to Libraries Pro in 0.5.0 as look objects;
+   their old names draw the glow. Said once per name, not every render. */
+const warnedLooks = new Set<string>();
+function warnLook(name: string): void {
+  if (warnedLooks.has(name) || typeof console === 'undefined') return;
+  warnedLooks.add(name);
+  console.warn(
+    `voice-glow: look="${name}" is not built in; drawing the glow. Built in: "glow", "dither". ` +
+      (name === 'mosaic' || name === 'dots' || name === 'lines'
+        ? 'Mosaic, dots and lines are Libraries Pro looks since 0.5.0: pass the look object (look={mosaic}).'
+        : 'Other looks plug in as objects (VoiceLook).')
+  );
+}
 
 function useSystemTheme(): 'dark' | 'light' {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -108,6 +123,12 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
       children,
       type = 'default',
       look: lookProp = 'glow',
+      pixelSize: pixelSizeProp,
+      pixelGlow: pixelGlowProp,
+      pixelDust: pixelDustProp,
+      pixelDome: pixelDomeProp,
+      pixelMagnet: pixelMagnetProp,
+      pixelExitTarget,
       dotSize = 1,
       dotGap = 1,
       dotShape = 'round',
@@ -139,6 +160,8 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
       motion = null,
       colorVariant = 'colorful',
       colors,
+      tint,
+      tintAmount = 1,
       bandColors,
       theme = 'dark',
       staticColors = false,
@@ -208,9 +231,20 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
 
     // The type preset supplies the geometry defaults; an explicit prop
     // wins; `scale` then multiplies every pixel dimension as one.
-    const d = resolveVoiceDefaults(type, resolvedTheme);
+    // The pixel looks carry their own tuning on top of the type's.
+    // A look plugs in as an object (look.ts); the built-in ones are names,
+    // and a name this build does not have is the glow.
+    const lookPlugin = typeof lookProp === 'object' && lookProp !== null ? lookProp : null;
+    const look = lookPlugin ? lookPlugin.name : lookProp === 'dither' ? 'dither' : 'glow';
+    if (!lookPlugin && lookProp !== look) warnLook(String(lookProp));
+    const d = resolveVoiceDefaults(type, resolvedTheme, lookPlugin ?? look);
     const sc = Math.max(0.05, scaleProp ?? d.scale);
     const glowSize = glowSizeProp ?? d.glowSize;
+    const pixelSize = pixelSizeProp ?? d.pixelSize;
+    const pixelMagnet = pixelMagnetProp ?? (lookPlugin?.kind === 'pixel' ? lookPlugin.magnet ?? 0.7 : 0.7);
+    const pixelGlow = pixelGlowProp ?? pixelGlowDefault(type, look);
+    const pixelDust = pixelDustProp ?? pixelDustDefault(type);
+    const pixelDome = pixelDomeProp ?? pixelDomeDefault(type);
     const strokeOpacityMul = strokeOpacityProp ?? d.strokeOpacity;
     const innerOpacityMul = innerOpacityProp ?? d.innerOpacity;
     const bloomOpacityMul = bloomOpacityProp ?? d.bloomOpacity;
@@ -268,12 +302,14 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
       ro.observe(el);
       return () => ro.disconnect();
     }, []);
-    // Dots and lines are one surface, painted on a canvas instead of the glow's layers.
-    // Not released yet: without the build switch every look is the glow.
-    const look = __VOICE_SURFACE__ ? lookProp : 'glow';
-    const isSurface = __VOICE_SURFACE__ && (look === 'dots' || look === 'lines');
+    // A surface look paints its own canvas instead of the glow's layers.
+    const isSurface = lookPlugin?.kind === 'surface';
+    // The dither and the plugged-in pixel looks: the glow itself, sampled onto the same canvas.
+    const isPixel = look === 'dither' || lookPlugin?.kind === 'pixel';
+    const onCanvas = isSurface || isPixel;
+    const engine = isPixel ? 'pixel' : isSurface ? 'surface' : 'glow';
     // The WebKit gate is about the SVG warp's cost; the surface has no warp.
-    const distortion = !isSurface && IS_WEBKIT && hostArea > WEBKIT_WARP_MAX_AREA ? 0 : distortionBase;
+    const distortion = onCanvas ? 0 : IS_WEBKIT && hostArea > WEBKIT_WARP_MAX_AREA ? 0 : distortionBase;
 
     // Auto-detect child border radius when no explicit value is provided
     useEffect(() => {
@@ -302,6 +338,31 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
         setIsFading(true);
       }
     }, [active, isActive, isFading]);
+
+    // The pixel looks: as the effect closes, a few pixels fly into the
+    // element that closed it; as it opens again, a few fly out of it to
+    // their places. A layout effect, so a close runs while the driver still
+    // has this instance — before any passive effect's cleanup.
+    const wasActive = useRef(active);
+    useLayoutEffect(() => {
+      const closing = wasActive.current && !active;
+      const opening = !wasActive.current && active;
+      wasActive.current = active;
+      const el = internalRef.current;
+      if (opening && el) resetVoiceLevel(el);
+      if (!(closing || opening) || !isPixel || !el || !pixelExitTarget) return;
+      const host = el.getBoundingClientRect();
+      const t = pixelExitTarget.getBoundingClientRect();
+      const point = { x: t.left + t.width / 2 - host.left, y: t.top + t.height / 2 - host.top, w: t.width, h: t.height };
+      if (closing) releaseVoicePixels(el, point);
+      else if (!reducedMotion) {
+        summonVoicePixels(el, point);
+        // The wave holds back a beat so the pixels lead (see the stylesheet).
+        el.setAttribute('data-arriving', '');
+        window.setTimeout(() => el.removeAttribute('data-arriving'), 1200);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [active]);
 
     // Stop the per-frame work while the element is scrolled offscreen.
     useEffect(() => {
@@ -374,7 +435,7 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
           softness,
           distortion: distortion > 0,
           scale: sc,
-          look,
+          look: engine,
         }),
       [
         id,
@@ -406,7 +467,7 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
         rangeHeight,
         softness,
         distortion > 0,
-        look,
+        engine,
       ]
     );
 
@@ -442,6 +503,8 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
         rangeWidth,
         rangeHeight,
         theme: resolvedTheme,
+        tint: (tint && parseRgb(tint)) || null,
+        tintAmount: Math.max(0, Math.min(1, tintAmount)),
         bandColors: {
           core: (bandColors?.core && toTriple(bandColors.core)) || BAND_COLORS[resolvedTheme].core,
           above: (bandColors?.above && toTriple(bandColors.above)) || BAND_COLORS[resolvedTheme].above,
@@ -458,6 +521,20 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
         reducedMotion,
         paused,
         look,
+        lookPlugin,
+        // The pixel looks paint the palette themselves: the variant's
+        // colours with any custom ones in their slots, as the stylesheet has.
+        palette: voicePalettes[colorVariant][resolvedTheme].map((c, i) => {
+          const custom = colors?.[i];
+          return (custom && parseRgb(custom)) || parseRgb(c) || [255, 255, 255];
+        }),
+        saturation: finalSaturation,
+        hueBase: preset.hueBase ?? 0,
+        pixelSize: Math.max(0.3, pixelSize),
+        pixelGlow: Math.max(0, Math.min(1, pixelGlow)),
+        pixelDust: Math.max(0, pixelDust),
+        pixelDome: Math.max(0, pixelDome),
+        pixelMagnet: Math.max(0, Math.min(1, pixelMagnet)),
         dotSize: Math.max(0.1, dotSize),
         dotGap: Math.max(0.3, dotGap),
         dotShape: dotShape === 'square' ? 'square' : 'round',
@@ -518,6 +595,8 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
         rangeWidth,
         rangeHeight,
         resolvedTheme,
+        tint,
+        tintAmount,
         bandColorsKey,
         distortion,
         coreLight,
@@ -530,6 +609,15 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
         reducedMotion,
         paused,
         look,
+        lookPlugin,
+        pixelSize,
+        pixelGlow,
+        pixelDust,
+        pixelDome,
+        pixelMagnet,
+        colorsKey,
+        finalSaturation,
+        preset,
         dotSize,
         dotGap,
         dotShape,
@@ -624,9 +712,11 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
           onAnimationEnd={handleAnimationEnd}
         >
           {children}
-          {isSurface && <canvas data-voice-beam-surface aria-hidden="true" />}
-          {!isSurface && <div data-voice-beam-bloom />}
-          {!isSurface && distortion > 0 && (
+          {isPixel && <canvas data-voice-beam-pixel-glow aria-hidden="true" />}
+          {onCanvas && <canvas data-voice-beam-surface aria-hidden="true" />}
+          {isPixel && <canvas data-voice-beam-flyers aria-hidden="true" />}
+          {!onCanvas && <div data-voice-beam-bloom />}
+          {!onCanvas && distortion > 0 && (
             <>
               {/* Mirrors of the inner light and bloom, clipped to below the
                   band line and carrying the displacement filter. */}
@@ -634,17 +724,17 @@ export const VoiceBeam = forwardRef<HTMLDivElement, VoiceBeamProps>(
               <div data-voice-beam-warp="bloom" />
             </>
           )}
-          {!isSurface && !CANVAS_FILTER && <canvas data-voice-beam-band-halo aria-hidden="true" />}
-          {!isSurface && <canvas data-voice-beam-band aria-hidden="true" />}
+          {!onCanvas && !CANVAS_FILTER && <canvas data-voice-beam-band-halo aria-hidden="true" />}
+          {!onCanvas && <canvas data-voice-beam-band aria-hidden="true" />}
           {/* After the band canvases, so the wash sits over the band's halo
               under the line (it is clipped to below the line, so the ridge
               itself stays) while the host's own content stays above it. */}
-          {!isSurface && coreLight > 0 && (
+          {!onCanvas && coreLight > 0 && (
             <div data-voice-beam-core>
               <div />
             </div>
           )}
-          {!isSurface && distortion > 0 && (
+          {!onCanvas && distortion > 0 && (
             /* The distortion filter: drifting fractal noise, its green
                channel pinned to 0.5 so only x displaces, driven per frame by
                the driver (scale and offset), which also narrows the region

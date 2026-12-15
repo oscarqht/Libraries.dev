@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
+import { BorderBeam, type BorderBeamSize, type BorderBeamColorVariant, type BorderBeamLook } from "border-beam";
 import { useSiteTheme } from "./useSiteTheme";
-import { BorderBeam, type BorderBeamSize, type BorderBeamColorVariant } from "border-beam";
 import {
   MockChatInput,
   MockIconButton,
@@ -64,6 +64,18 @@ const DEFAULT_SIZE_BY_FAMILY: Record<BeamFamily, BorderBeamSize> = {
   pulse: "pulse-inner",
 };
 
+/* How the beam is drawn: soft gradients, or pixels, each type with its own
+   tuned dither. */
+const LOOK_OPTIONS = [
+  { value: "glow", label: "Glow" },
+  { value: "dither", label: "Dither" },
+] as const;
+
+/* The done moment (`done` with the dither): a Libraries Pro plugin, so its
+   two styles show here locked, and play in the Studio. */
+const SUCCESS_OPTIONS = [{ value: "off", label: "Off" }] as const;
+const SUCCESS_LOCKED = ["Fall", "Wave"];
+
 /* Two palettes here; the other six live in the Studio and show locked. */
 const COLOR_OPTIONS = [
   { value: "colorful", label: "Colorful" },
@@ -96,6 +108,7 @@ function BeamPlayground() {
   const [family, setFamily] = useState<BeamFamily>("rotate");
   const [size, setSize] = useState<BorderBeamSize>("md");
   const [colorVariant, setColorVariant] = useState<BorderBeamColorVariant>("colorful");
+  const [look, setLook] = useState<BorderBeamLook>("glow");
   /* The playground stage is paused on arrival, like every other library's:
      it only animates once you press Play. The examples above run on their
      own — they are the library introducing itself, not a control. */
@@ -111,6 +124,7 @@ function BeamPlayground() {
   /* Live snippet: current control state, props at their defaults omitted. */
   const props: string[] = [];
   if (size !== "md") props.push(` size="${size}"`);
+  if (look !== "glow") props.push(` look="${look}"`);
   if (colorVariant !== "colorful") props.push(` colorVariant="${colorVariant}"`);
   if (!active) props.push(" active={false}");
   const snippet = `<BorderBeam${props.join("")}>
@@ -152,9 +166,10 @@ function BeamPlayground() {
       <p className="detail-playground-label">Playground</p>
 
       <div className="pg">
-        <div className="pg-stage" id="playground-stage">
+        <div className="pg-stage" id="playground-stage" data-phone-dock="bottom">
           <BorderBeam
             size={size}
+            look={look}
             colorVariant={colorVariant}
             theme={theme}
             active={active}
@@ -181,6 +196,8 @@ function BeamPlayground() {
             onChange={setSize}
             extra={SIZES_LOCKED_BY_FAMILY[family]}
           />
+          <PgTabs label="Look" options={LOOK_OPTIONS} value={look} onChange={setLook} />
+          <PgTabs label="Success" options={SUCCESS_OPTIONS} value="off" onChange={() => {}} extra={SUCCESS_LOCKED} />
           <PgTabs
             label="Color"
             options={COLOR_OPTIONS}
@@ -190,6 +207,7 @@ function BeamPlayground() {
           />
           <StudioTeaser
             rows={[
+              { kind: "tabs", label: "Mood recognition", options: ["Off", "On", "Confused"] },
               { kind: "slider", label: "Duration", value: "1.96s", fill: 27 },
               { kind: "slider", label: "Corner radius", value: "16px", fill: 50 },
               { kind: "slider", label: "Brightness", value: "1.3\u00d7", fill: 47 },

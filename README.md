@@ -33,3 +33,9 @@ Creates the optimized production bundle in `dist/`.
 - **Master Overview**: Side-by-side gallery of all 7 libraries executing in real-time with live WebGL shaders and canvas graphics.
 - **Agent Prompts**: One-click copyable prompts pre-configured for Claude Code, Cursor, and Codex.
 - **Dark & Light Mode**: Seamless theme detection and synchronized styling across all canvases and shaders.
+
+## Upstream packages and models
+
+The repository also includes `voice-ring` and `distortion-waves` under `packages/`, separate from the seven showcases in the root app.
+
+**What about the models?** The models and the kits that run them (MagnetKit, VoicePositionKit, the Mood recognition kit) are under the [Libraries.dev Model License](LICENSE-MODEL.md), not MIT: free for development, prototypes and non-commercial apps; shipping them in a commercial app needs Pro (products up to 10,000 monthly users) or Business (up to 50,000), and Enterprise above that. Both are downloaded from [libraries.dev](https://libraries.dev/download) with a free account and are never committed to this repo.

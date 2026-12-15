@@ -15,6 +15,53 @@ import type { CSSProperties, ReactNode, HTMLAttributes } from 'react';
 export type BorderBeamSize = 'sm' | 'md' | 'line' | 'pulse-outside' | 'pulse-inner';
 
 /**
+ * How the beam is drawn
+ * - 'glow': soft CSS gradients (default)
+ * - 'dither': a canvas of small square pixels, each type with its own tuned
+ *   dither (sm the comet on a pill, md edge lenses, line the sweep, the pulses
+ *   an exhale), with dust where the light has been and a pointer magnet
+ */
+export type BorderBeamLook = 'glow' | 'dither';
+
+/**
+ * The mood the beam answers to, with `look="dither"`: calm (its own look),
+ * confused (calmer, less dense) or frustrated (calmer still, sparser, its
+ * colours muted). Pass a mood, or a reading from Libraries' Mood recognition
+ * model as is (`useMood()`): its `mood` picks the look and its `reaction`
+ * (0..1) how far the look goes. 'lost' reads as confused; 'away' and null
+ * as calm.
+ */
+export type BorderBeamMood =
+  | 'calm'
+  | 'confused'
+  | 'frustrated'
+  | 'lost'
+  | 'away'
+  | null
+  | { mood: string | null; reaction?: number };
+
+/**
+ * What a success plugin gets back from the beam it plays on: called when the
+ * beam is done (start), every frame (frame), with the pixels and dust specks
+ * the beam sheds (drop: [x, y, size, "r,g,b"] and [x, y, size, "r,g,b",
+ * alpha], px in the element's box), when the beam comes back (resume), and
+ * when it goes (destroy).
+ */
+export interface BorderBeamSuccessController {
+  start?(): void;
+  frame?(dt: number): void;
+  drop?(pixels: Array<number | string>, specks: Array<number | string>): void;
+  resume?(): void;
+  destroy?(): void;
+}
+
+/**
+ * A success moment for `done`, with `look="dither"`: a plugin from Libraries
+ * Pro (border-beam-pro), given the dither beam and its type.
+ */
+export type BorderBeamSuccess = (beam: unknown, info: { size: BorderBeamSize }) => BorderBeamSuccessController;
+
+/**
  * Theme mode for adapting beam colors to background
  */
 export type BorderBeamTheme = 'dark' | 'light' | 'auto';
@@ -83,6 +130,37 @@ export interface BorderBeamProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * @default 'md'
    */
   size?: BorderBeamSize;
+
+  /**
+   * How the beam is drawn: 'glow' (CSS gradients) or 'dither' (pixels on a
+   * canvas, each type with its own tuned dither).
+   * @default 'glow'
+   */
+  look?: BorderBeamLook;
+
+  /**
+   * With `look="dither"`, the mood the beam answers to: 'calm', 'confused' or
+   * 'frustrated', or a reading from the Mood recognition model as is
+   * (`useMood()`), whose reaction sets how far the look goes. The look eases
+   * between moods. Ignored by the glow look.
+   */
+  mood?: BorderBeamMood;
+
+  /**
+   * Done: the work the beam stands for has finished, and its light goes out.
+   * With `look="dither"` and a `success` from Libraries Pro, the success
+   * moment plays instead (the beam sheds its pixels as it moves, or a wave of
+   * dust flies off). Back to false, the beam returns. With the glow look,
+   * the same as `active={false}`.
+   * @default false
+   */
+  done?: boolean;
+
+  /**
+   * With `look="dither"`: the success moment `done` plays, a plugin from
+   * Libraries Pro (border-beam-pro). Without one, done fades the light out.
+   */
+  success?: BorderBeamSuccess | null;
 
   /**
    * Color variant for the beam effect

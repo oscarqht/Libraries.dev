@@ -3,6 +3,7 @@ import { describePatch, streamAgentTurn, type AgentImage, type ChatTurn } from "
 import type { CoreWiring } from "./core";
 import { useScrollFade } from "../examples/useScrollFade";
 import { ThinkingOrb } from "thinking-orbs";
+import { PgTabs as BasePgTabs } from "../examples/PgTabs";
 
 /* App-level theme plumbing: the Studio shell provides it, and every
    ControlsPanel renders the dark/light toggle in its own top-right corner.
@@ -164,18 +165,61 @@ export function PanelSep() {
 /** Titled group: gives a section its own label (and so the hairline above
     it) when the controls inside carry their own inline labels — e.g. a lone
     slider that would otherwise sit under the previous section's title. */
-export function PgGroup({ label, children }: { label: string; children: ReactNode }) {
+/** A titled group of controls that folds away: the chevron at the title's
+    right collapses its body (grid rows to 0, so the height animates). */
+/* Where a control sits: straight in a ControlsPanel ("top"), inside a
+   PgGroup ("nested"), or outside the Studio panel ("none", the default).
+   At the top, a labelled row (tabs, toggles, swatches) becomes its own
+   collapsible section, so every section of every library folds the same
+   way; inside a group it stays a plain row. */
+const PanelLevel = createContext<"top" | "nested" | "none">("none");
+
+export function PgGroup({ label, children, defaultOpen = true }: { label: string; children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  // A folded body leaves the tab order and the accessibility tree (React 18
+  // has no `inert` prop, so it is set on the element).
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    bodyRef.current?.toggleAttribute("inert", !open);
+  }, [open]);
   return (
-    <div className="pg-field pg-group" role="group" aria-label={label}>
+    <div className="pg-field pg-group" role="group" aria-label={label} data-collapsed={open ? undefined : ""}>
       <span className="pg-label">{label}</span>
-      {children}
+      <button
+        type="button"
+        className="pg-group-toggle"
+        aria-expanded={open}
+        aria-label={open ? `Collapse ${label}` : `Expand ${label}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="pg-group-chevron">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5 7l3 3 3-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
+      <div className="pg-group-body" ref={bodyRef}>
+        <div className="pg-group-inner">
+          <PanelLevel.Provider value="nested">{children}</PanelLevel.Provider>
+        </div>
+      </div>
     </div>
   );
 }
 
 /* The pill radio tabs live with the detail pages now, so the Studio
-   and the public playgrounds share one component. */
-export { PgTabs } from "../examples/PgTabs";
+   and the public playgrounds share one component. In the Studio panel a
+   top-level row of them is a collapsible section. */
+export function PgTabs<T extends string>(props: Parameters<typeof BasePgTabs<T>>[0]) {
+  const top = useContext(PanelLevel) === "top" && !props.hideLabel;
+  return top ? (
+    <PgGroup label={props.label}>
+      <BasePgTabs {...props} hideLabel />
+    </PgGroup>
+  ) : (
+    <BasePgTabs {...props} />
+  );
+}
 
 /** Value slider + input (Figma 1418:38136): the fill grows inside a 32px
     block, the label rides the fill, the value sits at the right. The
@@ -230,13 +274,22 @@ export function PgSlider({
 export function PgToggles({
   label,
   options,
+  hideLabel,
 }: {
   label: string;
   options: ReadonlyArray<{ label: string; active: boolean; onToggle: () => void }>;
+  hideLabel?: boolean;
 }) {
+  if (useContext(PanelLevel) === "top" && !hideLabel) {
+    return (
+      <PgGroup label={label}>
+        <PgToggles label={label} options={options} hideLabel />
+      </PgGroup>
+    );
+  }
   return (
-    <div className="pg-field">
-      <span className="pg-label">{label}</span>
+    <div className="pg-field" role="group" aria-label={label}>
+      {!hideLabel && <span className="pg-label">{label}</span>}
       <div className="pg-tabs">
         {options.map((o) => (
           <button
@@ -461,8 +514,16 @@ export function PgSwatches({
       group's title already names it. The aria-label stays either way. */
   hideLabel?: boolean;
 }) {
+  const top = useContext(PanelLevel) === "top" && !hideLabel;
   const isCustom = allowCustom && !options.some((o) => o.value === value);
   const [pickerOpen, setPickerOpen] = useState(false);
+  if (top) {
+    return (
+      <PgGroup label={label}>
+        <PgSwatches label={label} options={options} value={value} onChange={onChange} allowCustom={allowCustom} hideLabel />
+      </PgGroup>
+    );
+  }
   return (
     <div className="pg-field" role="radiogroup" aria-label={label} style={{ position: "relative" }}>
       {!hideLabel && <span className="pg-label">{label}</span>}
@@ -1256,9 +1317,29 @@ export interface PromptMeta {
   /** Ports of the same library — each with its own install line and a
       usage snippet built from the same live knobs. */
   platforms?: PlatformSnippet[];
+  /** False while the library ships no web package yet (Voice ring is
+      SwiftUI only): React shows greyed with "Coming soon" and the first
+      port is the default. */
+  web?: boolean;
 }
 
-function buildAgentPrompt(library: string, meta: PromptMeta): string {
+function buildAgentPrompt(library: string, meta: PromptMeta, port?: PlatformSnippet): string {
+  if (port) {
+    return [
+      `Add the ${library} effect from Libraries.dev to my ${port.label} app.`,
+      "",
+      "Install:",
+      port.install,
+      ...(port.note ? ["", port.note] : []),
+      "",
+      "Use exactly this configuration — it was tuned by hand in the Libraries.dev Studio:",
+      "",
+      port.usage,
+      "",
+      "Keep the values exactly as given; adapt only the child content to my app.",
+      `Docs: https://libraries.dev${meta.docsPath}`,
+    ].join("\n");
+  }
   return [
     `Add the ${library} effect from Libraries.dev to my React app.`,
     "",
@@ -1275,6 +1356,18 @@ function buildAgentPrompt(library: string, meta: PromptMeta): string {
 }
 
 type StageView = "preview" | "code";
+
+/* The platform choice the detail pages keep (site.js, same key), so a
+   SwiftUI pick on a page carries into the Studio and back. */
+const PLATFORM_KEY = "ldev:platform";
+const HEAD_PLATFORMS = [
+  { id: "react", label: "React" },
+  { id: "swift", label: "SwiftUI" },
+  { id: "rn", label: "React Native" },
+] as const;
+function readPlatform(): string | null {
+  try { return localStorage.getItem(PLATFORM_KEY); } catch { return null; }
+}
 
 /** Bar above the stage: the detail pages' Preview / Install / Usage tabs
     (same .detail-tabs / .proto-modal-tabs pill bar) on the left, and their
@@ -1293,8 +1386,43 @@ export function StageBar({
   agent?: AgentWiring;
 }) {
   const [view, setView] = useState<StageView>("preview");
-  /* Platform under Install & Usage: "react" is the web package itself. */
-  const [platform, setPlatform] = useState("react");
+  /* Platform, as in the detail pages' head row: "react" is the web package
+     itself; a port is offered only when this library has one, the rest
+     show greyed with "Coming soon". */
+  const ports = prompt?.platforms ?? [];
+  const webReady = prompt?.web !== false;
+  const fallback = webReady ? "react" : (ports[0]?.id ?? "react");
+  const [platform, setPlatformState] = useState(() => {
+    const saved = readPlatform();
+    return saved && ports.some((x) => x.id === saved) ? saved : fallback;
+  });
+  const setPlatform = useCallback((id: string) => {
+    setPlatformState(id);
+    try { localStorage.setItem(PLATFORM_KEY, id); } catch { /* private mode */ }
+    window.dispatchEvent(new CustomEvent(PLATFORM_KEY, { detail: id }));
+  }, []);
+  /* Every library's bar is mounted at once, so a pick in one reaches the
+     others; a library without that port falls back to React (or, with no
+     web package, to its first port). */
+  const portIds = ports.map((x) => x.id).join(",");
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setPlatformState((id === "react" && webReady) || portIds.split(",").includes(id) ? id : fallback);
+    };
+    window.addEventListener(PLATFORM_KEY, onPick);
+    return () => window.removeEventListener(PLATFORM_KEY, onPick);
+  }, [portIds, webReady, fallback]);
+  const stageBarRef = useRef<HTMLDivElement | null>(null);
+  /* A native platform draws the stage as a phone (playground.css,
+     [data-device="phone"]). The stage is this bar's sibling, owned by the
+     library's studio, so the attribute is set on it directly. */
+  useEffect(() => {
+    const stage = stageBarRef.current?.parentElement?.querySelector<HTMLElement>(":scope > .pg-stage");
+    if (!stage) return;
+    if (platform === "react") stage.removeAttribute("data-device");
+    else stage.setAttribute("data-device", "phone");
+  }, [platform]);
   const barRef2 = useRef<HTMLDivElement | null>(null);
   const indRef = useRef<HTMLSpanElement | null>(null);
   const viewRef = useRef<StageView>("preview");
@@ -1505,18 +1633,18 @@ export function StageBar({
 
   const copy = useCallback(() => {
     if (!prompt) return;
-    const text = buildAgentPrompt(library, prompt);
+    const text = buildAgentPrompt(library, prompt, ports.find((x) => x.id === platform));
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(text).catch(() => {});
     }
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 1600);
-  }, [library, prompt]);
+  }, [library, prompt, ports, platform]);
 
   return (
     <>
-    <div className="st-stage-bar" data-view={view}>
+    <div className="st-stage-bar" data-view={view} ref={stageBarRef}>
       <div className="detail-tabs proto-modal-tabs" ref={barRef2} role="tablist" aria-label="View">
         <span className="proto-modal-tabs-indicator" ref={indRef} aria-hidden="true" />
         {(["preview", "code"] as const).map((v) => (
@@ -1529,11 +1657,34 @@ export function StageBar({
             aria-selected={view === v}
             onClick={() => selectView(v)}
           >
-            {v === "preview" ? "Preview" : "Install & Usage"}
+            {v === "preview" ? "Preview" : "Install"}
           </button>
         ))}
       </div>
       <div className="st-stage-actions">
+      {prompt && (
+        <div className="st-platform-tabs detail-platforms" role="tablist" aria-label="Platform">
+          {HEAD_PLATFORMS.map((x) => {
+            const ready = (x.id === "react" && webReady) || ports.some((p) => p.id === x.id);
+            return (
+              <button
+                key={x.id}
+                type="button"
+                className="st-platform-tab"
+                role="tab"
+                aria-selected={platform === x.id}
+                aria-disabled={ready ? undefined : true}
+                data-active={platform === x.id ? "true" : undefined}
+                data-soon={ready ? undefined : ""}
+                onClick={() => { if (ready) setPlatform(x.id); }}
+              >
+                {x.label}
+                {!ready && <span className="detail-platform-tip" role="tooltip">Coming soon</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {agent && (
         <div className="pm-anchor" ref={menuAnchor}>
           <button
@@ -1659,7 +1810,6 @@ export function StageBar({
         usage subtitle says the snippet is the live tuning, because it is —
         it carries whatever the knobs currently read. */}
     {prompt && view === "code" && (() => {
-      const ports = prompt.platforms ?? [];
       const active = ports.find((x) => x.id === platform);
       const install = active ? active.install : `npm install ${prompt.pkg}`;
       const usage = active ? active.usage : prompt.snippet;
@@ -1671,23 +1821,6 @@ export function StageBar({
         : "";
       return (
         <div className="st-stage-panel">
-          {ports.length > 0 && (
-            <div className="st-platform-tabs" role="tablist" aria-label="Platform">
-              {[{ id: "react", label: "React" }, ...ports].map((x) => (
-                <button
-                  key={x.id}
-                  type="button"
-                  className="st-platform-tab"
-                  role="tab"
-                  aria-selected={platform === x.id}
-                  data-active={platform === x.id ? "true" : undefined}
-                  onClick={() => setPlatform(x.id)}
-                >
-                  {x.label}
-                </button>
-              ))}
-            </div>
-          )}
           <div className="st-code-group">
             <span className="st-code-title">Installation</span>
             <CodeBlock code={install} label="Copy install command" />
@@ -1818,7 +1951,7 @@ export function ControlsPanel({
             </button>
           </div>
         )}
-        {children}
+        <PanelLevel.Provider value="top">{children}</PanelLevel.Provider>
       </div>
       <div className="st-panel-body st-panel-body--chat" hidden={tab !== "agent"}>
         <AgentChat library={library} wiring={agent} />

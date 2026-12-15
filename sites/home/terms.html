@@ -201,8 +201,10 @@
     }
     .lede {
       margin: 28px 0 0;
-      font-size: 16px;
-      line-height: 1.65;
+      font-family: "Inter", var(--font-sans);
+      font-size: 18px;
+      line-height: 28px;
+      opacity: 0.7;
       color: var(--text-muted);
     }
 
@@ -387,9 +389,9 @@
       <header class="doc-head">
         <p class="eyebrow"><a href="/">Libraries.dev</a></p>
         <h1>Terms &amp; License</h1>
-        <p class="updated">Last updated October 2026</p>
+        <p class="updated">Last updated November 2026</p>
         <p class="lede">
-          These terms cover using Libraries.dev — the seven free, open-source effect
+          These terms cover using Libraries.dev — the free, open-source effect
           libraries, and the paid Pro and Business plans with the Studio, the Pro skill and
           Pro content. By using the site or subscribing you agree to them. In short: the
           open-source libraries are free for everyone; Pro is for individuals working for
@@ -401,9 +403,16 @@
       <section>
         <h2>Using the libraries</h2>
         <p>
-          The seven libraries as published on npm are open-source packages released under
+          The libraries as published on npm are open-source packages released under
           the MIT License. Install them, modify them, and ship
           them in <strong>unlimited personal and commercial projects</strong>.
+        </p>
+        <p>
+          The on-device models and the kits that run them are not libraries in this sense: they
+          are under the <a href="https://github.com/Jakubantalik/Libraries.dev/blob/main/LICENSE-MODEL.md">Model License</a>, free for development
+          and non-commercial use. Shipping them in a commercial product needs a paid plan: Pro for a product
+          with up to 10,000 monthly users, Business up to 50,000, and an Enterprise agreement above that. Pro and Business
+          subscriptions started before 26 November 2026 have no user limit for as long as they renew.
         </p>
         <p>
           Pro content — the Studio and its agent, the Pro skill, Pro presets, variants and
@@ -435,7 +444,7 @@
         <h2>Libraries Pro and Business</h2>
         <p>
           Both paid plans unlock the <a href="/studio.html">Studio</a> — deep, per-library
-          customization of all seven libraries with a built-in AI agent — plus the Pro skill for
+          customization of all nine libraries with a built-in AI agent — plus the Pro skill for
           your coding agent and the Pro content: presets, variants, recipes and guides, delivered
           on the site, through the skill and through downloads, with every update released while
           your plan is active. Business includes everything in Pro for every seat, plus the
@@ -443,7 +452,7 @@
         </p>
         <ul>
           <li><strong>Billing &amp; renewal.</strong> Pro and Business are billed monthly or yearly through Stripe and <strong>renew automatically</strong> at the end of each period until you cancel. Prices are shown on the pricing page and at checkout.</li>
-          <li><strong>Lifetime.</strong> Pro is also sold as a lifetime plan: a <strong>one-time payment</strong>, no renewal, nothing to cancel. It covers access to the Studio, the Pro presets and variants, the Pro skill and every future update, for as long as we operate the service. <strong>Studio agent credit is not part of a lifetime purchase</strong>: lifetime accounts get a limited agent allowance, monthly and capped in total (see <strong>The Studio agent and its monthly allowance</strong> below), which we may change or end at any time and which only runs while the service does. Business is monthly or yearly only. Team lifetime plans bought before October 2026 keep their 5 seats.</li>
+          <li><strong>Lifetime.</strong> Pro is also sold as a lifetime plan: a <strong>one-time payment</strong>, no renewal, nothing to cancel. It covers access to the Studio, the Pro presets and variants, the Pro skill and every future update, for as long as we operate the service. <strong>Studio agent credit is not part of a lifetime purchase</strong>: lifetime accounts get a limited agent allowance, monthly and capped in total (see <strong>The Studio agent and its monthly allowance</strong> below), which we may change or end at any time and which only runs while the service does. <strong>Models:</strong> a lifetime plan includes 12 months of commercial use of every model and kit from the purchase date, including those released in that time, in products with up to 10,000 monthly users. After the 12 months, builds already released may stay available, and a new release that ships a model or a kit needs a Pro or Business subscription. Lifetime plans bought before 27 October 2026 cover every model and kit with no end date and no user limit; Lifetime bought from then until 25 November 2026 has no user limit during its 12 months. The <a href="https://github.com/Jakubantalik/Libraries.dev/blob/main/LICENSE-MODEL.md">Model License</a> has the full terms. A lifetime plan does not include Business seats or the team MCP server, an Enterprise agreement, or services sold separately and billed by usage; these are not updates. Business is monthly or yearly only. Team lifetime plans bought before October 2026 keep their 5 seats.</li>
           <li><strong>Updates.</strong> While your plan is active you receive new libraries, Studio improvements, and new Pro content at no extra charge.</li>
           <li><strong>You keep what you've downloaded.</strong> Cancelling stops future access, downloads, and updates — but any files already added to your projects continue to work and remain licensed under the terms above.</li>
         </ul>
@@ -541,7 +550,7 @@
         <h2>No warranty &amp; limitation of liability</h2>
         <p>
           In this section, <strong>"the Software"</strong> means everything Libraries.dev
-          provides: the seven open-source libraries, Pro content, the Pro skill, the Studio, code and
+          provides: the open-source libraries, Pro content, the Pro skill, the Studio, code and
           configurations you export from it, code the Studio agent writes, and the website
           itself.
         </p>
@@ -584,9 +593,10 @@
       <section>
         <h2>Open-source license</h2>
         <p>
-          The seven libraries as published on npm are released under the MIT License below.
+          The libraries as published on npm are released under the MIT License below.
           The Pro content, the Pro skill and the Studio are licensed under
           <strong>Using the libraries</strong> and <strong>Who each plan is for</strong> above,
+          and the models and their kits under the <a href="https://github.com/Jakubantalik/Libraries.dev/blob/main/LICENSE-MODEL.md">Model License</a>,
           not the MIT terms.
         </p>
         <div class="license-block">
@@ -628,7 +638,7 @@
               </span>
               <span class="brand-word"><span class="brand-word-strong">Libraries</span><span class="brand-word-dim">.dev</span></span>
             </a>
-            <p class="footer-tagline">High-crafted UI libraries for AI agents</p>
+            <p class="footer-tagline">Libraries and models for next-gen UI</p>
           </div>
           <nav class="footer-cols" aria-label="Footer">
             <div class="footer-col">
@@ -637,6 +647,8 @@
               <a href="/orbs.html">Thinking orbs</a>
               <a href="/gooey.html">Gooey</a>
               <a href="/voice.html">Voice</a>
+              <a href="/voice-ring.html">Voice ring</a>
+              <a href="/waves.html">Distortion waves</a>
             <a href="/bots.html">Bot avatars</a>
               <a href="/metal.html">Metal</a>
               <a href="/image.html">Image</a>
@@ -659,12 +671,14 @@
         </div>
         <div class="footer-byline">
         <p class="footer-credit"><span class="footer-muted">Created by</span><a class="footer-name" href="https://x.com/jakubantalik" target="_blank" rel="noopener noreferrer">Jakub Antalik</a></p>
-        <p class="footer-thanks">Made with help from <a href="https://x.com/a_brinza" target="_blank" rel="noopener noreferrer">Alexandr Brinza</a> (Orbs) and <a href="https://x.com/mpetercak" target="_blank" rel="noopener noreferrer">Martin Petercak</a> (Metal)</p>
+        <p class="footer-thanks">Made with help from <a href="https://x.com/a_brinza" target="_blank" rel="noopener noreferrer">Alexandr Brinza</a> (Orbs)</p>
       </div>
       </footer>
     </div>
   </main>
   <!-- GoatCounter: privacy-friendly page views, no cookies. -->
   <script data-goatcounter="https://libraries.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <!-- PostHog: page views only, no cookies (public/posthog.js). -->
+  <script src="/posthog.js" async></script>
 </body>
 </html>

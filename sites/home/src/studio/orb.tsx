@@ -333,7 +333,7 @@ export function OrbStudio({ visible = true, theme = "dark" }: { visible?: boolea
     },
     {
       id: "swift",
-      label: "Swift UI",
+      label: "SwiftUI",
       installTitle: "Add ThinkingOrbsKit from GitHub with Swift Package Manager (iOS 17+, no dependencies)",
       install: `// Package.swift — or Xcode: File › Add Package Dependencies… › paste the URL (Branch: main)\n.package(url: "https://github.com/Jakubantalik/Libraries.dev", branch: "main")\n// …and in your target's dependencies:\n.product(name: "ThinkingOrbsKit", package: "Libraries.dev")`,
       usage: swiftSnippet,
@@ -343,7 +343,7 @@ export function OrbStudio({ visible = true, theme = "dark" }: { visible?: boolea
   return (
     <div className="pg">
       <StageBar library="Thinking orbs" prompt={{ pkg: "thinking-orbs", docsPath: "/orbs.html", snippet, platforms }} agent={{ libraryId: "orb", params: agentParams, labels: ORB_PARAM_LABELS, onApply: applyAgentParams }} />
-      <div className="pg-stage">
+      <div className="pg-stage" data-phone-dock="bottom">
         {/* key remounts the canvas on state/size change, matching the live playground */}
         {visible && (
           <ThinkingOrb

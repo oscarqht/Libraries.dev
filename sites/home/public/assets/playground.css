@@ -139,8 +139,15 @@ html[data-theme="light"] .docs-link-icon[src*="figma-image"],
 html[data-theme="light"] .st-lib-ico img[src*="figma-image"] { content: url("/assets/icons/figma-image-light.png"); }
 html[data-theme="light"] .docs-link-icon[src*="figma-avatars"],
 html[data-theme="light"] .st-lib-ico img[src*="figma-avatars"] { content: url("/assets/icons/figma-avatars-light.svg"); }
-html[data-theme="light"] .docs-link-icon[src*="figma-voice"],
-html[data-theme="light"] .st-lib-ico img[src*="figma-voice"] { content: url("/assets/icons/figma-voice-light.png"); }
+html[data-theme="light"] .docs-link-icon[src*="figma-voice."],
+html[data-theme="light"] .st-lib-ico img[src*="figma-voice."] { content: url("/assets/icons/figma-voice-light.png"); }
+html[data-theme="light"] .docs-link-icon[src*="figma-voice-ring"],
+html[data-theme="light"] .st-lib-ico img[src*="figma-voice-ring"] { content: url("/assets/icons/figma-voice-ring-light.svg"); }
+html[data-theme="light"] .docs-link-icon[src*="figma-distortion-waves"],
+html[data-theme="light"] .st-lib-ico img[src*="figma-distortion-waves"] { content: url("/assets/icons/figma-distortion-waves-light.svg"); }
+html[data-theme="light"] .docs-link-icon[src*="figma-magnetic"] { content: url("/assets/icons/figma-magnetic-light.svg"); }
+html[data-theme="light"] .docs-link-icon[src*="figma-directional"] { content: url("/assets/icons/figma-directional-light.svg"); }
+html[data-theme="light"] .docs-link-icon[src*="figma-mood"] { content: url("/assets/icons/figma-mood-light.svg"); }
 
 
 .docs-main { position: relative; min-width: 0; }
@@ -554,6 +561,40 @@ html[data-theme="light"] .st-platform-tab {
 .st-platform-tab[data-active="true"],
 html[data-theme="dark"] .st-platform-tab[data-active="true"],
 html[data-theme="light"] .st-platform-tab[data-active="true"] { opacity: 1; }
+
+/* The same text tabs in the page head, before Tune in Studio: one platform
+   choice for the whole page (Install, Copy prompt, preview note). A port
+   that is not built yet stays visible, greyed, with a "Coming soon" tip. */
+.detail-platforms { align-self: center; height: 36px; margin-right: 12px; }
+.detail-platforms .st-platform-tab { position: relative; height: 36px; }
+/* Greyed through the ink, not opacity, so the tip inside keeps full ink. */
+.detail-platforms .st-platform-tab[data-soon],
+html[data-theme="dark"] .detail-platforms .st-platform-tab[data-soon],
+html[data-theme="light"] .detail-platforms .st-platform-tab[data-soon] {
+  opacity: 1; cursor: default; color: color-mix(in srgb, var(--pg-title) 25%, transparent);
+}
+.detail-platform-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%);
+  height: 28px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 40px;
+  font: 400 12px/16px var(--font-sans); white-space: nowrap; pointer-events: none; z-index: 10;
+  background: #ffffff; color: #17181c;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px 0 rgba(0, 0, 0, 0.04);
+  opacity: 0; visibility: hidden; filter: blur(var(--blur-medium, 3px));
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 150ms;
+}
+html[data-theme="dark"] .detail-platform-tip {
+  background: #181818; color: #e3e3e3;
+  box-shadow: 0 1px 16px 0 rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(196, 196, 196, 0.08);
+}
+.detail-platforms .st-platform-tab[data-soon]:hover .detail-platform-tip,
+.detail-platforms .st-platform-tab[data-soon]:focus-visible .detail-platform-tip {
+  opacity: 1; visibility: visible; filter: blur(0);
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1) 50ms, filter 150ms cubic-bezier(0.22, 1, 0.36, 1) 50ms, visibility 0s linear 50ms;
+}
+/* The head row now picks the platform, so the row inside Install hides
+   (pages whose inner row has other choices, like Magnetic UI's Android and
+   Model only, keep theirs). */
+.st-platform-tabs[data-driven] { display: none; }
 .st-code-note {
   font-family: var(--font-sans);
   font-size: 12px;
@@ -1048,6 +1089,102 @@ html[data-theme="light"] .pg-stage .beam-card-line--title { background: rgba(0, 
    (examples.css only lightens it inside .detail-examples). */
 html[data-theme="light"] .pg-stage .mx-plan { color: rgba(13, 13, 13, 0.45); }
 
+/* ── Phone mockup ────────────────────────────────────────────
+   With SwiftUI or React Native picked (page head or Studio bar), the stage
+   draws a plain iPhone and the effect sits on its screen. Distortion
+   waves' style: no bezel - the screen is the phone, a 1px hairline and a
+   soft drop shadow round it - with the Dynamic Island on ::after. Pure CSS
+   on the stage, so the React tree inside never changes. The effect runs
+   at 0.7 zoom — phone scale — so the widest demo (Voice, ~370px) still
+   fits the 274px screen. */
+.pg-stage[data-device="phone"] {
+  --phone-w: 274px;
+  --phone-h: 582px;
+  --phone-bezel: 0px;
+  --phone-radius: 43px;
+  --phone-edge: rgba(255, 255, 255, 0.1);
+  --phone-shadow: rgba(0, 0, 0, 0.28);
+  --phone-screen: #0d0d0d;
+  --phone-island: #000;
+  /* Room under the phone for Play: 12px off its foot, 16px off the stage's. */
+  min-height: calc(var(--phone-h) + 120px);
+  /* Own stacking context: the body paints at z -1, above the stage's
+     background and under the effect, without repositioning any child. */
+  isolation: isolate;
+}
+html[data-theme="light"] .pg-stage[data-device="phone"] {
+  --phone-edge: rgba(0, 0, 0, 0.12);
+  --phone-shadow: rgba(0, 0, 0, 0.18);
+  --phone-screen: var(--stage-bg);
+}
+.pg-stage[data-device="phone"]::before,
+.pg-stage[data-device="phone"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+.pg-stage[data-device="phone"]::before {
+  z-index: -1;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border-radius: var(--phone-radius);
+  background: var(--phone-screen);
+  box-shadow: 0 0 0 1px var(--phone-edge), 0 24px 64px var(--phone-shadow);
+}
+.pg-stage[data-device="phone"]::after {
+  z-index: 3;
+  width: 86px;
+  height: 25px;
+  border-radius: 13px;
+  background: var(--phone-island);
+  transform: translate(-50%, calc(var(--phone-h) / -2 + var(--phone-bezel) + 11px));
+}
+.pg-stage[data-device="phone"] > :not(.pg-play):not(.pg-toolbar):not(.pg-meter) { zoom: 0.7; }
+/* Play sits under the phone, 12px off its foot, never on the screen. */
+.pg-stage[data-device="phone"] > .pg-play { bottom: calc(50% - var(--phone-h) / 2 - 44px); }
+/* Voice's level meter: over Play on the stage, at the screen's foot on a phone. */
+.pg-meter { bottom: 64px; width: 120px; }
+.pg-stage[data-device="phone"] > .pg-meter { bottom: calc(50% - var(--phone-h) / 2 + 10px); width: 84px; }
+
+/* Docked phone (Voice, Border beam, Thinking orbs: data-phone-dock="bottom"):
+   the phone rises off the stage's top, its top 30% cropped, with Play under
+   it, and the component sits at the foot of its screen, where a composer, a
+   recording pill or an assistant's orb lives. Voice's phone screen
+   (.mock-phone-host) fills the phone instead. */
+.pg-stage[data-device="phone"][data-phone-dock="bottom"] {
+  /* Play's room under the phone (12px gap, the 32px button, 16px margin),
+     and the component's gap above the screen's foot. */
+  --phone-foot: 60px;
+  --phone-inset: 28px;
+  height: calc(var(--phone-h) * 0.7 + var(--phone-foot));
+  min-height: 0;
+  padding: 0 0 var(--phone-foot);
+  align-items: flex-end;
+}
+/* Over the detail pages' own stage size and padding (#playground .pg-stage). */
+#playground .pg-stage[data-device="phone"][data-phone-dock="bottom"] { min-height: 0; padding: 0 0 var(--phone-foot); }
+.pg-stage[data-device="phone"][data-phone-dock="bottom"]::before {
+  top: auto;
+  bottom: var(--phone-foot);
+  transform: translateX(-50%);
+}
+.pg-stage[data-device="phone"][data-phone-dock="bottom"]::after {
+  top: calc(100% - var(--phone-foot) - var(--phone-h) + var(--phone-bezel) + 11px);
+  transform: translateX(-50%);
+}
+/* The content runs at 0.7 zoom, so its margin is set in its own units. */
+.pg-stage[data-device="phone"][data-phone-dock="bottom"] > :not(.pg-play):not(.pg-toolbar):not(.pg-meter):not(.mock-phone-host) {
+  margin-bottom: calc(var(--phone-inset) / 0.7);
+}
+/* Over examples.css's centring of the phone screen on a phone stage. */
+.pg-stage[data-device="phone"][data-phone-dock="bottom"] > .mock-phone-host { align-self: flex-end; }
+.pg-stage[data-device="phone"][data-phone-dock="bottom"] > .pg-play { bottom: 16px; }
+.pg-stage[data-device="phone"][data-phone-dock="bottom"] > .pg-meter { bottom: calc(var(--phone-foot) + 10px); }
+
 /* ── Studio control tokens ────────────────────────────────────
    Light values follow transitions.dev's page palette (--bg / --card-bg
    / --chip-bg) and refine's card + pill button: a white surface on a
@@ -1271,7 +1408,9 @@ html[data-theme="dark"] .pg-lock-note {
 
 .pg-tabs-behind:hover .pg-lock-note--block,
 .pg-tab[data-locked="true"]:hover .pg-lock-note,
-.pg-tab[data-locked="true"]:focus-visible .pg-lock-note {
+.pg-tab[data-locked="true"]:focus-visible .pg-lock-note,
+.pg-tab[data-tip="true"]:hover .pg-lock-note,
+.pg-tab[data-tip="true"]:focus-visible .pg-lock-note {
   opacity: 1;
   transform: translate(-50%, 0) scale(1);
   transition-duration: var(--tt-in-dur);
@@ -1647,14 +1786,81 @@ html[data-theme="dark"] .detail-code-copy:hover { background: var(--chip-bg-hove
 .pg-group .pg-field > .pg-label { padding: 12px 0 6px; margin-bottom: 0; }
 .pg-group .pg-field::before { content: none; }
 
+/* Collapsible groups: the chevron sits at the title's right, and the body
+   folds on its grid row (0fr ↔ 1fr) so the height animates without
+   measuring. The group's own gap moves inside the body, so a folded group
+   is only its title. */
+.pg-group { position: relative; gap: 0; }
+/* The whole title row is the toggle: a see-through button laid over the
+   title, the chevron at its right end. */
+.pg-group-toggle {
+  position: absolute;
+  top: -5px;
+  left: -6px;
+  right: -6px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pg-label);
+  cursor: pointer;
+}
+.pg-group-chevron {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.pg-group-toggle:hover .pg-group-chevron { color: var(--pg-title); background: var(--pg-rule); }
+.pg-group > .pg-label { transition: color 150ms ease-out; }
+.pg-group:has(> .pg-group-toggle:hover) > .pg-label { color: var(--pg-title); }
+.pg-group-toggle:focus-visible { outline: 2px solid var(--pg-title); outline-offset: 1px; }
+.pg-group-toggle svg { transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pg-group[data-collapsed] .pg-group-toggle svg { transform: rotate(-90deg); }
+.pg-group-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease-in-out;
+}
+.pg-group[data-collapsed] .pg-group-body { grid-template-rows: 0fr; opacity: 0; }
+.pg-group-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Room inside the fold's clip for what draws past a control's box (the
+     selected swatch's ring), taken back by the margins so the layout is
+     unchanged and a folded body still adds nothing. */
+  padding: 0 6px 6px;
+  margin: 0 -6px -6px;
+}
+/* The air under the title is the first control's margin, not padding, so a
+   folded body really is 0 tall. */
+.pg-group-inner > :first-child { margin-top: 12px; }
+/* A folded title keeps its own air below, as the next rule needs. */
+.st-panel-body > .pg-group[data-collapsed] > .pg-label { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pg-group-body, .pg-group-toggle svg { transition: none; }
+}
+
 /* Color swatch row */
 .pg-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 /* A swatch is a panel-coloured disc with the colour painted on its
-   ::before; a second copy on ::after sits behind the button, 2px larger
-   all round. Selecting insets the colour by 2px and shows the copy, so
-   the chosen one reads as a 2px ring, a 2px panel-coloured gap and a dot
-   — all in its own colour (the marker picker in Agentation's settings), switching at once
-   like a radio — animating the swap flashed. The colour comes in through
+   ::before; a second copy on ::after is 2px larger all round, masked to a
+   2px ring. Selecting insets the colour by 2px and shows the ring, so the
+   chosen one reads as a 2px ring, a 2px panel-coloured gap and a dot — all
+   in its own colour (the marker picker in Agentation's settings), switching
+   at once like a radio — animating the swap flashed. The ring is drawn in
+   front, cut by its mask, rather than as a full disc behind the button: a
+   disc at z-index -1 vanished under the panel wherever a container between
+   them painted, leaving only the shrunken dot. The colour comes in through
    --swatch; the faint inset ring keeps pale colours visible on the panel. */
 .pg-swatch {
   position: relative;
@@ -1678,9 +1884,10 @@ html[data-theme="dark"] .detail-code-copy:hover { background: var(--chip-bg-hove
 .pg-swatch::before,
 .pg-swatch::after { box-shadow: inset 0 0 0 1px var(--pg-swatch-ring); }
 .pg-swatch::after {
-  z-index: -1;
   inset: -2px;
   opacity: 0;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.75px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.75px));
 }
 .pg-swatch[data-active="true"]::before { inset: 2px; }
 .pg-swatch[data-active="true"]::after { opacity: 1; }
@@ -2405,9 +2612,9 @@ html[data-theme="dark"] .docs-prose {
 /* On a written page the subtitle is body copy, not a hero line. */
 .docs-main .detail-sub { font-size: 14px; line-height: 22px; color: #3f3f3f; }
 html[data-theme="dark"] .docs-main .detail-sub { color: #cdcdcd; }
-/* Written pages (.is-doc): the lead reads as the first paragraph, same
-   size, line and ink as the body, 12px above it like any other block. */
-.docs-main.is-doc .detail-sub { line-height: 24px; color: #3f3f3f; }
+/* Written pages (.is-doc): the lead sentence opens the page a size up from
+   the body, Inter 18px, 12px above the first paragraph. */
+.docs-main.is-doc .detail-sub { font-family: "Inter", var(--font-sans); font-size: 18px; line-height: 28px; color: #3f3f3f; opacity: 0.7; }
 html[data-theme="dark"] .docs-main.is-doc .detail-sub { color: #ededed; }
 .docs-main.is-doc .detail-body { margin-top: 12px; }
 

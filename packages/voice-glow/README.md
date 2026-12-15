@@ -4,6 +4,8 @@
 
 Sound-reactive glow for React. A centered, colorful beam along the bottom edge of any element — a chat input, a search bar, a card — that rises and blooms with the intensity of a voice. Feed it a microphone stream, or drive it yourself.
 
+On iOS it is native too: [`VoiceGlowKit`](ports/ios/VoiceGlowKit) is the same glow as a SwiftUI package — see [SwiftUI](#swiftui).
+
 It is the voice-shaped sibling of [`border-beam`](../border-beam)'s `line` type: the same three-layer construction (edge stroke, inner light, blurred bloom), the same eight palettes, but the glow sits still at the center and its height follows the sound instead of traveling.
 
 ## Install
@@ -36,6 +38,29 @@ function Composer() {
 ```
 
 The component wraps your content and overlays the glow. It auto-detects the `border-radius` of the first child element. Call `mic.start()` from a click: browsers only grant the microphone — and Safari only starts audio — inside a user gesture.
+
+## SwiftUI
+
+The same glow, native on iOS: [`VoiceGlowKit`](ports/ios/VoiceGlowKit), a Swift package that lives next to the web source in [`ports/ios`](ports/ios). It is SwiftUI all the way down, no web view: the glow's layers are Metal shaders applied with `.colorEffect`, the microphone is read with `AVAudioEngine` and analysed with Accelerate, the same way the web version reads its `AnalyserNode`, so the two react alike. iOS 17+.
+
+```swift
+import VoiceGlowKit
+
+struct VoiceScreen: View {
+    @State private var meter = VoiceMeter()
+
+    var body: some View {
+        VoiceGlow(type: .mobile, meter: meter, cornerRadius: 55) {
+            Conversation()
+        }
+        .task { try? await meter.start() }   // asks for the microphone
+    }
+}
+```
+
+Add it as a local Swift package — in Xcode, File › Add Package Dependencies… › Add Local…, or `.package(path: "packages/voice-glow/ports/ios/VoiceGlowKit")` in your `Package.swift`. [`VoiceGlowDemo`](ports/ios/VoiceGlowDemo) is a SwiftUI demo app: `./run.sh` opens it in the simulator, `./run-device.sh` on a paired iPhone. The package's [README](ports/ios/VoiceGlowKit/README.md) covers the API, the `mood` input and what is ported so far.
+
+Emotion detection (from the tone of the voice and from the words), the live transcript and the processing state are VoiceGlow Pro ([libraries.dev](https://libraries.dev) Pro), built on this package.
 
 ## Types
 
@@ -221,12 +246,78 @@ Slots you leave out keep the variant's colour for the theme. Light mode ships a 
 
 `strength` scales the beam layers only, never the children. `active={false}` fades the beam out and stops the audio analysis.
 
+## Looks
+
+Two looks are built in. `look="glow"` (the default) is coloured light: soft gradients, a band of light along the glow's ceiling and a blurred bloom. `look="dither"` is that same glow sampled onto a canvas as small square pixels, each on or off by a 4×4 ordered dither of the glow's brightness, its blended colours cut to a few levels per channel. The dither keeps every glow prop (palette, custom `colors`, hue drift, shape, flow, `motion`) and adds the pixel props below.
+
+```tsx
+<VoiceBeam look="dither" pixelSize={1.4} stream={mic.stream}>  {/* larger pixels */}
+  <ChatInput />
+</VoiceBeam>
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pixelSize` | `number` | `1` (`0.85` for the dither on `default`) | Cell size multiplier |
+| `pixelGlow` | `number` | `0.6` (`0.38` for the dither on `default`) | A soft halo of the pixels' own, 0–1 |
+| `pixelDust` | `number` | `1.1` (`1.5` on `mobile`) | Seconds the processing beam's trail of specks lingers; 0 turns it off |
+| `pixelDome` | `number` | `0` (`0.6` on `mobile`) | How much lower the field stands toward the sides, 0–1 |
+| `pixelMagnet` | `number` | `0.7` | The few lit pixels nearest the pointer fly toward it, 0–1 |
+| `pixelExitTarget` | `HTMLElement \| null` | — | A button the pixels fly into as `active` turns false, and out of as it turns true |
+
+The dither is painted in `src/pixel.ts`, on one canvas with plain 2D paths.
+
+### Libraries Pro looks
+
+Mosaic, dots and lines are [Libraries Pro](https://libraries.dev) looks (built into 0.4.0, Pro since 0.5.0). The Pro skill (`npx libraries-dev skill --pro`) adds a `voice-glow-pro` folder to your project; pass a look from it as `look`:
+
+```tsx
+import { mosaic, dots, lines } from './voice-glow-pro';
+
+<VoiceBeam look={mosaic} stream={mic.stream}>…</VoiceBeam>
+```
+
+- **Mosaic** is the glow as glyphs, each cell in the colour and shape of the lobe that lights it most. It runs on the dither's pixel engine and takes the pixel props above.
+- **Dots** and **lines** are a gently domed sheet the voice raises and gravity brings down, drawn as dots or as lines. They take the surface props below; the colour props do not apply to them, and `tint` colours their ink.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `dotSize` | `number` | `1` | Dot radius multiplier (dots) |
+| `dotGap` | `number` | `1` | Dot spacing multiplier; below 1 is denser (dots) |
+| `dotShape` | `'round' \| 'square'` | `'round'` | The dots' shape (dots) |
+| `lineWidth` | `number` | `1` | Line width multiplier (lines) |
+| `lineGap` | `number` | `1` | Line spacing multiplier, rows and columns alike (lines) |
+| `linePattern` | `'rows' \| 'columns' \| 'grid'` | `'rows'` | Lines across the sheet, into the depth, or both (lines) |
+| `seeThrough` | `boolean` | `false` | Show the lines behind a raised ridge instead of hiding them (lines) |
+| `texture` | `number` | `0.6` | Ripple across the sheet, 0–1 (dots, lines) |
+| `gravity` | `number` | `1` | How hard the sheet falls when the voice drops (dots, lines) |
+| `surfaceHeight` | `number` | `1` | How tall the sheet stands, as a multiplier (dots, lines) |
+| `surfaceCurve` | `number` | `1` | How far the sheet arcs; 0 flat, below 0 cups upward (dots, lines) |
+| `surfaceTail` | `number` | `0` | How far the ends rise toward the corners, × the sheet's height; below 0 they drop (dots, lines) |
+| `surfaceTailPosition` | `number` | `0.6` | Where the tails start, as a share of the way from the centre to the side (dots, lines) |
+| `surfaceTailCurve` | `number` | `2.4` | The tails' exponent: 1 a ramp, higher a hook (dots, lines) |
+| `surfaceFade` | `number` | `0.2` | How far in from the sides the sheet dissolves, share of its half-width (dots, lines) |
+| `tint` | `string` | — | Colour the ink takes, any CSS hex or rgb (dots, lines) |
+| `tintAmount` | `number` | `1` | How far the ink takes `tint`, 0–1 (dots, lines) |
+
+A look name that is not built in (`look="mosaic"` from 0.4) draws the glow and logs a warning once.
+
+### Your own look
+
+A look is an object (`VoiceLook`, exported as types from `src/look.ts`), so you can write one:
+
+- `{ kind: 'pixel', name, paint(kit) }` paints the glow onto the pixel canvas. `kit.light(x, y)` reads the glow, `kit.blend()` its colour there, and `kit.grid()`, `kit.pull()`, `kit.lit()` and `kit.dust()` bring the dither's magnet, flying pixels and processing dust with it.
+- `{ kind: 'surface', name, create(canvas), draw(state, config, frame) }` owns its canvas and paints the voice from the lobes, the level and the clock in `frame`.
+
+Define it once at module level: a new object every render rebuilds the effect.
+
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | — | Content to wrap |
 | `type` | `'default' \| 'pill' \| 'mobile'` | `'default'` | Host preset; sets the geometry defaults |
+| `look` | `'glow' \| 'dither' \| VoiceLook` | `'glow'` | How the voice is drawn; see [Looks](#looks) for the pixel and Pro looks' props |
 | `scale` | `number` | `1` | Size of the whole effect — every px dimension at once |
 | `stream` | `MediaStream \| null` | — | Audio to react to; wins over `level` |
 | `level` | `number \| () => number` | `0` | Manual drive, 0–1 |
@@ -343,8 +434,13 @@ voice-glow/
 │   ├── types.ts           # TypeScript type definitions
 │   ├── styles.ts          # CSS generation engine, palettes and lobe geometry
 │   ├── voiceDriver.ts     # Shared rAF loop: analysis, envelope, custom properties
+│   ├── pixel.ts           # The pixel engine: the dither, and pixel looks that plug in
+│   ├── look.ts            # The look plugin types (VoiceLook)
 │   ├── audio.ts           # Shared AudioContext and analyser leases
 │   └── useMicrophone.ts   # getUserMedia hook
+├── ports/ios/
+│   ├── VoiceGlowKit/      # The SwiftUI package: Swift + Metal shaders
+│   └── VoiceGlowDemo/     # SwiftUI demo app (simulator or iPhone)
 ├── dist/                  # Built output (ESM + CJS + types)
 ├── package.json
 ├── LICENSE

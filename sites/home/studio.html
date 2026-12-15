@@ -37,7 +37,7 @@
   <meta name="color-scheme" content="dark light" />
 
   <title>Studio: tune every library live with AI | Libraries.dev</title>
-  <meta name="description" content="The Studio: tune every option of all seven Libraries.dev effects live, with a built-in AI agent, then copy the exact code. Part of Libraries Pro." />
+  <meta name="description" content="The Studio: tune every option of all nine Libraries.dev libraries live, with a built-in AI agent, then copy the exact code. Part of Libraries Pro." />
   <meta name="author" content="Libraries.dev" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="googlebot" content="index, follow" />
@@ -59,15 +59,15 @@
   <meta property="og:url" content="https://libraries.dev/studio" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Studio: tune every library live with AI" />
-  <meta property="og:description" content="The Studio: tune every option of all seven Libraries.dev effects live, with a built-in AI agent, then copy the exact code. Part of Libraries Pro." />
+  <meta property="og:description" content="The Studio: tune every option of all nine Libraries.dev libraries live, with a built-in AI agent, then copy the exact code. Part of Libraries Pro." />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:image" content="https://libraries.dev/assets/og-image.jpg" />
+  <meta property="og:image" content="https://libraries.dev/assets/og-image.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta name="twitter:image" content="https://libraries.dev/assets/og-image.jpg" />
+  <meta name="twitter:image" content="https://libraries.dev/assets/og-image.jpg?v=2" />
   <meta name="twitter:title" content="Studio: tune every library live with AI" />
-  <meta name="twitter:description" content="The Studio: tune every option of all seven Libraries.dev effects live, with a built-in AI agent, then copy the exact code. Part of Libraries Pro." />
+  <meta name="twitter:description" content="The Studio: tune every option of all nine Libraries.dev libraries live, with a built-in AI agent, then copy the exact code. Part of Libraries Pro." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -79,6 +79,7 @@
     crossorigin
   />
   <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/nav-products.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/playground.css" />
   <link rel="stylesheet" href="/assets/examples.css" />
@@ -410,9 +411,15 @@
             <span class="brand-word"><span class="brand-word-strong">Libraries</span><span class="brand-word-dim">.dev</span></span>
           </a>
           <nav class="site-nav-menu" aria-label="Primary">
-            <a class="nav-pill" href="/beam.html">Libraries</a>
+            <div class="nav-products" data-nav-products>
+              <button type="button" class="nav-pill nav-products-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-products-menu">Products<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.46967 6.46967C4.76256 6.17678 5.23744 6.17678 5.53033 6.46967L8 8.93934L10.4697 6.46967C10.7626 6.17678 11.2374 6.17678 11.5303 6.46967C11.8232 6.76256 11.8232 7.23744 11.5303 7.53033L8.53033 10.5303C8.23744 10.8232 7.76256 10.8232 7.46967 10.5303L4.46967 7.53033C4.17678 7.23744 4.17678 6.76256 4.46967 6.46967Z"/></svg></button>
+              <div class="tl-menu t-dropdown nav-products-menu" id="nav-products-menu" role="menu" aria-label="Products">
+                <a class="tl-menu-item nav-products-item" role="menuitem" href="/beam.html"><span class="nav-products-name">Libraries</span><span class="nav-products-hint">UI effects for AI interfaces</span></a>
+                <a class="tl-menu-item nav-products-item" role="menuitem" href="/magnetic.html"><span class="nav-products-name">Models<span class="nav-new-badge">New</span></span><span class="nav-products-hint">On-device intelligence for your UI</span></a>
+                <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html"><span class="nav-products-name">Skill</span><span class="nav-products-hint">Teach your coding agent every library</span></a>
+              </div>
+            </div>
             <a class="nav-pill" href="/how-to-use.html">How to use</a>
-            <a class="nav-pill" href="/skill.html">Skill</a>
             <a class="nav-pill nav-pill--pricing" href="/pro.html">Pricing</a>
             <a class="nav-pill nav-pill--active" href="/studio.html">Studio <span class="nav-pill-pro">Pro</span></a>
           </nav>
@@ -493,11 +500,13 @@
       <div class="mobile-menu-backdrop" id="mobile-menu-backdrop"></div>
       <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
         <ul class="mobile-menu-list">
+          <li class="mobile-menu-group" aria-hidden="true">Products</li>
           <li><a class="mobile-menu-link mobile-menu-link--1" href="/beam.html">Libraries</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--2" href="/how-to-use.html">How to use</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--2" href="/magnetic.html">Models<span class="nav-new-badge">New</span></a></li>
           <li><a class="mobile-menu-link mobile-menu-link--3" href="/skill.html">Skill</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--4" href="/studio.html">Studio</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--5 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--4" href="/how-to-use.html">How to use</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--5" href="/studio.html">Studio</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--6 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
         </ul>
         <a class="mobile-menu-cta" id="mobile-signin" href="/pro.html">Sign in</a>
       </nav>
@@ -511,7 +520,7 @@
       </p>
       <h1 class="studio-hero-title">Every library, tuned to&nbsp;yours</h1>
       <p class="studio-hero-sub">
-        The Studio is one workbench for all five libraries. Tune every
+        The Studio is one workbench for all nine libraries. Tune every
         parameter live, far beyond the public playgrounds, or just describe the
         look you want and let the built-in agent dial it in.
       </p>
@@ -580,7 +589,7 @@
             <span class="t-acc-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6.5L8 10.5L12 6.5" /></svg></span>
           </button>
           <div class="t-acc-panel"><div class="t-acc-panel-inner">
-            <p>A customization app for all five libraries. Each library's public page has a small playground; the Studio exposes the complete parameter surface, renders the real component live, and exports the exact configuration as code.</p>
+            <p>A customization app for all nine libraries. Each library's public page has a small playground; the Studio exposes the complete parameter surface, renders the real component live, and exports the exact configuration as code.</p>
           </div></div>
         </div>
 
@@ -600,7 +609,7 @@
             <span class="t-acc-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6.5L8 10.5L12 6.5" /></svg></span>
           </button>
           <div class="t-acc-panel"><div class="t-acc-panel-inner">
-            <p>All five: Beam (rotate and pulse families), Orb (all nine states), Gooey (Morph, Move, Bend and Melt with per-effect physics), Metal (v2: circle button, button, text and badge, with the glow, cursor bend and cursor reflection engines; v1: both variants and all presets) and Image (all shader presets). New libraries join the Studio when they ship.</p>
+            <p>All nine: Border beam (rotate and pulse families), Thinking orbs (all nine states), Gooey (Morph, Move, Bend and Melt with per-effect physics), Voice, Voice ring, Distortion waves, Bot avatars, Metal (v2: circle button, button, text and badge, with the glow, cursor bend and cursor reflection engines; v1: both variants and all presets) and Image (all shader presets). New libraries join the Studio when they ship. The on-device models aren't tuned in the Studio; each has its own page with the download, install guide and agent prompt.</p>
           </div></div>
         </div>
 
@@ -637,7 +646,7 @@
             </span>
             <span class="brand-word"><span class="brand-word-strong">Libraries</span><span class="brand-word-dim">.dev</span></span>
           </a>
-          <p class="footer-tagline">High-crafted UI libraries for AI agents</p>
+          <p class="footer-tagline">Libraries and models for next-gen UI</p>
         </div>
         <nav class="footer-cols" aria-label="Footer">
           <div class="footer-col">
@@ -646,6 +655,8 @@
             <a href="/orbs.html">Thinking orbs</a>
             <a href="/gooey.html">Gooey</a>
             <a href="/voice.html">Voice</a>
+            <a href="/voice-ring.html">Voice ring</a>
+            <a href="/waves.html">Distortion waves</a>
             <a href="/bots.html">Bot avatars</a>
             <a href="/metal.html">Metal</a>
             <a href="/image.html">Image</a>
@@ -668,7 +679,7 @@
       </div>
       <div class="footer-byline">
         <p class="footer-credit"><span class="footer-muted">Created by</span><a class="footer-name" href="https://x.com/jakubantalik" target="_blank" rel="noopener noreferrer">Jakub Antalik</a></p>
-        <p class="footer-thanks">Made with help from <a href="https://x.com/a_brinza" target="_blank" rel="noopener noreferrer">Alexandr Brinza</a> (Orbs) and <a href="https://x.com/mpetercak" target="_blank" rel="noopener noreferrer">Martin Petercak</a> (Metal)</p>
+        <p class="footer-thanks">Made with help from <a href="https://x.com/a_brinza" target="_blank" rel="noopener noreferrer">Alexandr Brinza</a> (Orbs)</p>
       </div>
     </footer>
   </main>
@@ -732,8 +743,11 @@
   </script>
   <script type="module" src="/src/studio-live.tsx"></script>
   <script src="/assets/site.js" defer></script>
+  <script src="/assets/nav-products.js" defer></script>
   <script src="/assets/pro-client.js" defer></script>
   <!-- GoatCounter: privacy-friendly page views, no cookies. -->
   <script data-goatcounter="https://libraries.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <!-- PostHog: page views only, no cookies (public/posthog.js). -->
+  <script src="/posthog.js" async></script>
 </body>
 </html>

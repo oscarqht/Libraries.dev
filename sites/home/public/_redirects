@@ -4,3 +4,26 @@
 # anything already linking to the old path lands on the new one.
 /avatars.html  /bots.html  301
 /avatars       /bots.html  301
+
+# The Magnetic UI page moved from /magnetic-ui to /magnetic.
+/magnetic-ui       /magnetic  301
+/magnetic-ui.html  /magnetic  301
+
+# The magnet model left the public site on 24 Oct 2026 (Model License, free
+# account download from the page).
+/downloads/Magnet.mfxl  /magnetic.html  302
+
+# The Voice direction model became Voice position on 5 November 2026.
+/voice-direction       /voice-position  301
+/voice-direction.html  /voice-position  301
+
+# The Adaptive UI model became Mood recognition on 24 November 2026, the day
+# it was published.
+/adaptive-ui          /mood-recognition          301
+/adaptive-ui.html     /mood-recognition          301
+/llms/adaptive-ui.md  /llms/mood-recognition.md  301
+
+# The Distortion waves page moved from /distortion-waves to /waves on
+# 10 November 2026.
+/distortion-waves       /waves  301
+/distortion-waves.html  /waves  301

@@ -1142,17 +1142,10 @@ html[data-theme="dark"] .skill-btn--secondary:active {
   gap: 24px;
   align-items: start;
 }
-/* Two rows of three: six libraries fill the six tracks evenly, where the
-   old lead pair of Beam and Orb left the sixth card alone on a third row.
-   The cards drop their fixed 320px so the tracks size them. */
+/* Rows of three: every card a third of the row, libraries and models
+   alike, so the nine libraries and three models fill four rows with nothing
+   left over. The cards drop their fixed 320px so the tracks size them. */
 .cards > .lib-card { width: auto; grid-column: span 2; }
-/* Beam and Orb lead at half the row each, as they did before the grid
-   evened out — their clips are the widest and carry the section. Only on
-   the six-track layout; the narrow grids below set their own spans. */
-@media (min-width: 1101px) {
-  .cards > .lib-card[data-lib="beam"],
-  .cards > .lib-card[data-lib="orb"] { grid-column: span 3; }
-}
 /* The stage is absolutely placed, so it needs both insets to follow a
    card that is no longer a fixed width. */
 .cards > .lib-card .card-stage { right: 12px; width: auto; max-width: none; }
@@ -1755,9 +1748,10 @@ html[data-theme="dark"] .btn-animate:disabled:hover {
 }
 
 /* ─── Footer ──────────────────────────────────────────────── */
+/* Spans the .app column like .site-nav-inner, so its edges line up with
+   the top bar's brand and actions on every page and at every width. */
 .footer {
   width: 100%;
-  max-width: 1008px;
   margin: 112px auto 0;
   padding: 0 0 40px;
   font-family: var(--font-sans);
@@ -1859,7 +1853,6 @@ html[data-theme="dark"] .footer-name:hover {
 @media (max-width: 1100px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 664px; }
   .cards > .lib-card { grid-column: span 1; }
-  .footer { max-width: 664px; }
 }
 @media (max-width: 900px) {
   .nav-search-label, .nav-search-kbd { display: none; }

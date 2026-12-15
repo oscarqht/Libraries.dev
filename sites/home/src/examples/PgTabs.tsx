@@ -17,10 +17,12 @@ export function PgTabs<T extends string>({
   onChange,
   open,
   extra,
+  hideLabel,
 }: {
   label: string;
-  /* `locked` is the note the option shows instead of being selectable. */
-  options: ReadonlyArray<{ value: T; label: string; locked?: string }>;
+  /* `locked` is the note the option shows instead of being selectable;
+     `tip`, a note an open option shows on hover, saying what it does. */
+  options: ReadonlyArray<{ value: T; label: string; locked?: string; tip?: string }>;
   value: T;
   onChange: (v: T) => void;
   /* How many of the options this plan opens. The rest are shown behind
@@ -29,6 +31,9 @@ export function PgTabs<T extends string>({
   /* Labels for choices the page cannot offer at all — they belong to the
      Studio, so they have no value here — shown behind the same fade. */
   extra?: readonly string[];
+  /* Drop the visible label (the Studio's collapsible section already
+     shows it); the radiogroup keeps it as its accessible name. */
+  hideLabel?: boolean;
 }) {
   const live = open === undefined ? options : options.slice(0, open);
   const locked = [
@@ -39,7 +44,7 @@ export function PgTabs<T extends string>({
   const behind = inline.length > 0 ? [] : locked;
   return (
     <div className="pg-field" role="radiogroup" aria-label={label}>
-      <span className="pg-label">{label}</span>
+      {!hideLabel && <span className="pg-label">{label}</span>}
       <div className="pg-tabs">
         {live.map((o) => (
           /* A locked option keeps the button — `disabled` would take it out
@@ -52,9 +57,10 @@ export function PgTabs<T extends string>({
             role="radio"
             aria-checked={value === o.value}
             aria-disabled={o.locked ? true : undefined}
-            aria-describedby={o.locked ? `${label}-${o.value}-note` : undefined}
+            aria-describedby={o.locked || o.tip ? `${label}-${o.value}-note` : undefined}
             data-active={value === o.value ? "true" : undefined}
             data-locked={o.locked ? "true" : undefined}
+            data-tip={!o.locked && o.tip ? "true" : undefined}
             onClick={() => {
               if (o.locked) return;
               onChange(o.value);
@@ -63,9 +69,9 @@ export function PgTabs<T extends string>({
             {/* The dimming rides the label, not the button: on the button
                 it would take the note down with it. */}
             <span className="pg-tab-label">{o.label}</span>
-            {o.locked ? (
+            {o.locked || o.tip ? (
               <span className="pg-lock-note" id={`${label}-${o.value}-note`} role="tooltip">
-                {o.locked}
+                {o.locked || o.tip}
               </span>
             ) : null}
           </button>

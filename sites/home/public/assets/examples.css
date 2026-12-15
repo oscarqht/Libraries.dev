@@ -85,109 +85,91 @@ html[data-theme="dark"] {
 
 
 /* ─── Mock UI: Chat input ──────────────────────────────────── */
+/* The video prompt (Figma Portfolio 2244:6560): a frosted card with a
+   label, the prompt, an add button and Generate. */
 
 .mock-chat {
-  width: 348px;
+  --vp-bg: rgba(29, 29, 29, 0.7);
+  --vp-border: rgba(44, 47, 54, 0.52);
+  --vp-glow: rgba(255, 255, 255, 0.02);
+  --vp-label: #808080;
+  --vp-text: #d8d8d8;
+  --vp-chip-bg: rgba(255, 255, 255, 0.06);
+  --vp-chip-line: rgba(255, 255, 255, 0.04);
+  --vp-chip-top: rgba(255, 255, 255, 0.04);
+  --vp-chip-text: #efefef;
+  box-sizing: border-box;
+  width: 376px;
   max-width: 100%;
+  height: 148px;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px 16px 14px;
+  border: 1px solid var(--vp-border);
   border-radius: 20px;
-  border: none;
-  background: var(--c-mock-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--c-mock-border),
-    inset 0 0 50px 0 var(--c-mock-glow);
+  background: var(--vp-bg);
+  box-shadow: inset 0 0 50px 0 var(--vp-glow);
+  font-family: Inter, var(--font-sans);
+  font-size: 14px;
+  line-height: 16px;
   overflow: hidden;
   position: relative;
 }
 
-.mock-chat-inner {
-  padding: 7px 7px 8px;
-  display: flex;
-  flex-direction: column;
-  height: 122px;
+.mock-chat .vp-label {
+  margin-left: 2px;
+  color: var(--vp-label);
 }
 
-.mock-chat .pill {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  height: 24px;
-  padding: 0 4px;
-  margin-left: 1px;
-  border-radius: 36px;
-  background: var(--c-mock-chip-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--c-mock-chip-line),
-    inset 0 1px 0 0 var(--c-mock-chip-top);
+.mock-chat .vp-text {
+  margin: 13px 0 0 2px;
+  color: var(--vp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.mock-chat .pill svg {
-  width: 16px;
-  height: 16px;
-}
-
-.mock-chat .placeholder {
-  font-size: 13px;
-  line-height: 16px;
-  color: var(--c-mock-placeholder);
-  padding: 16px 4px 0;
-}
-
-.mock-chat .bottom-row {
+.mock-chat .vp-row {
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-top: auto;
   /* Above the effect's layers (z 1–4). */
   position: relative;
   z-index: 5;
 }
 
-.mock-chat .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 6px 0 8px;
-  border-radius: 36px;
-  background: var(--c-mock-chip-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--c-mock-chip-line),
-    inset 0 1px 0 0 var(--c-mock-chip-top);
-  font-size: 12px;
-  line-height: 14px;
-  color: var(--c-mock-tag-text);
-}
-
-/* Keep the Agent/Auto cluster inset symmetric with the bottom inset (8px). */
-.mock-chat .bottom-row .tag:first-child {
-  margin-left: 1px;
-}
-
-.mock-chat .tag svg {
-  width: 16px;
-  height: 16px;
-}
-
-.mock-chat .send-btn {
+.mock-chat .vp-chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none;
+  height: 36px;
   border-radius: 36px;
-  background: var(--c-mock-chip-bg);
+  background: var(--vp-chip-bg);
   box-shadow:
-    inset 0 0 0 1px var(--c-mock-chip-line),
-    inset 0 1px 0 0 var(--c-mock-chip-top);
-  margin-left: auto;
-  cursor: default;
-  padding: 0 8px;
+    inset 0 0 0 1px var(--vp-chip-line),
+    inset 0 1px 0 0 var(--vp-chip-top),
+    inset 0 0 50px 0 var(--vp-glow);
 }
 
-.mock-chat .send-btn svg {
-  width: 16px;
-  height: 16px;
+.mock-chat .vp-add {
+  width: 36px;
+}
+
+.mock-chat .vp-add img {
+  display: block;
+}
+
+.mock-chat .vp-go {
+  margin-left: auto;
+  min-width: 90px;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--vp-chip-text);
+}
+
+.mock-chat .vp-go span {
   opacity: 0.5;
 }
 
@@ -975,6 +957,15 @@ html[data-theme="dark"] {
    on a white card. */
 html[data-theme="light"] .mock-chat,
 html[data-theme="light"] .detail-examples {
+  --vp-bg: rgba(255, 255, 255, 0.85);
+  --vp-border: rgba(0, 0, 0, 0.08);
+  --vp-glow: rgba(0, 0, 0, 0.015);
+  --vp-label: #9a9a9a;
+  --vp-text: #303030;
+  --vp-chip-bg: rgba(0, 0, 0, 0.04);
+  --vp-chip-line: rgba(0, 0, 0, 0.03);
+  --vp-chip-top: rgba(255, 255, 255, 0.6);
+  --vp-chip-text: #1a1a1a;
   --c-mock-bg: #ffffff;
   --c-mock-border: rgba(0, 0, 0, 0.08);
   --c-mock-chip-bg: rgba(0, 0, 0, 0.04);
@@ -987,6 +978,10 @@ html[data-theme="light"] .detail-examples {
   --c-mock-tag-text: #3f434a;
   --c-mock-text: #303030;
   --c-mock-text-strong: #111111;
+}
+
+html[data-theme="light"] .mock-chat .vp-add img {
+  filter: invert(1);
 }
 
 html[data-theme="light"] .mock-vchat {
@@ -1039,8 +1034,8 @@ html[data-theme="light"] .pg-stage [data-beam]:has(> .mock-vchat) {
 /* ── Voice mocks (Studio and the detail page) ───────────────────────── */
 
 /* Sidebar / docs icon in the light theme. */
-html[data-theme="light"] .docs-link-icon[src*="figma-voice"],
-html[data-theme="light"] .st-lib-ico img[src*="figma-voice"] { content: url("/assets/icons/figma-voice-light.png"); }
+html[data-theme="light"] .docs-link-icon[src*="figma-voice."],
+html[data-theme="light"] .st-lib-ico img[src*="figma-voice."] { content: url("/assets/icons/figma-voice-light.png"); }
 
 /* Studio bench colour rows: nine discs (eight variants + the picker)
    on one line inside the 273px panel — 24px discs at a 5px gap. */
@@ -1074,7 +1069,7 @@ html[data-theme="light"] .st-lib-ico img[src*="figma-voice"] { content: url("/as
   font-size: 13px;
   font-weight: 500;
   line-height: 16px;
-  color: #878787;
+  color: rgba(255, 255, 255, 0.5);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   z-index: 5;
@@ -1132,15 +1127,33 @@ html[data-theme="light"] .st-lib-ico img[src*="figma-voice"] { content: url("/as
   transform: translateY(-237.7px) scale(0.68);
   transform-origin: top left;
 }
+/* On a phone stage (SwiftUI / React Native picked) the stage is itself the
+   phone, 274×582 at 0.7 zoom: the screen fills it whole — 402 wide at
+   274 / 0.7 (×0.9737), its top 19.6px trimmed to the phone's height —
+   centred, with the device's corners all round (the Studio sets the
+   beam's scale and radius to match). */
+.pg-stage[data-device="phone"] .mock-phone-host {
+  align-self: center;
+  margin-top: 0;
+  border-top-left-radius: calc(43px / 0.7) !important;
+  border-top-right-radius: calc(43px / 0.7) !important;
+}
+.pg-stage[data-device="phone"] .mock-phone-scale {
+  width: calc(274px / 0.7);
+  height: calc(582px / 0.7);
+}
+.pg-stage[data-device="phone"] .mock-phone-scale-inner {
+  transform: translateY(-19.6px) scale(0.9737);
+}
 .mock-phone {
   position: relative;
   width: 402px;
   height: 874px;
   border-radius: 66px;
   overflow: hidden;
-  /* The chat input's dark card (Figma 1561:44249) — its hairline ring and
-     wide soft inner glow — over a solid screen fill. */
-  background: #111111;
+  /* The chat input's dark card (Figma 1561:44249): the same translucent
+     fill as .mock-vchat, its hairline ring and wide soft inner glow. */
+  background: rgba(48, 48, 48, 0.4);
   box-shadow:
     inset 0 0 0 1px rgba(44, 47, 54, 0.52),
     inset 0 0 50px 0 rgba(255, 255, 255, 0.02);
@@ -1203,7 +1216,7 @@ html[data-theme="light"] .st-lib-ico img[src*="figma-voice"] { content: url("/as
   position: absolute;
   left: 32px;
   right: 32px;
-  top: 781px;
+  top: 745px;
   height: 44px;
   z-index: 5;
   display: flex;
@@ -1268,6 +1281,19 @@ html[data-theme="dark"] .mock-phone-btn {
 .mock-phone-btn img {
   display: block;
 }
+/* The close / start buttons are real buttons: no UA chrome. */
+button.mock-phone-btn,
+button.mock-pill-stop {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: #efefef;
+  cursor: pointer;
+}
+button.mock-pill-stop { color: rgba(217, 217, 217, 0.85); }
+.mock-pill-stop[data-closed]::after { content: none; }
+html[data-theme="light"] button.mock-phone-btn,
+html[data-theme="light"] button.mock-pill-stop { color: #0d0d0d; }
 .mock-phone-close {
   position: relative;
   width: 22px;
@@ -1356,31 +1382,31 @@ html[data-theme="light"] .mock-phone-close::after { background: #0d0d0d; }
 
 /* The phone is scaled with a transform, which makes it its own stacking
    context: the effect's layers paint over all of it, buttons included. For
-   the surface looks (dots, lines), the screen's fill moves onto the host and
+   the canvas looks (dots, lines, mosaic, dither), the screen's fill moves onto the host and
    the phone's content rises above the surface canvas (z 4), so the surface
    runs between the screen and its controls — and the frosted buttons below
-   have it to blur. */
-:is([data-voice-look="dots"], [data-voice-look="lines"]).mock-phone-host {
-  background: #111111;
+   have it to blur. The fill is the chat input's (.mock-vchat). */
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]).mock-phone-host {
+  background: rgba(48, 48, 48, 0.4);
 }
-html[data-theme="light"] :is([data-voice-look="dots"], [data-voice-look="lines"]).mock-phone-host {
+html[data-theme="light"] :is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]).mock-phone-host {
   background: #fbfbfc;
 }
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone-scale {
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone-scale {
   z-index: 5;
 }
 /* html-prefixed to outrank the light theme's own fill. */
-html :is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone {
+html :is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone {
   background: transparent;
 }
 
 /* Over the surface the controls are frosted: a backdrop blur (10px unless
    the host sets --mock-btn-blur — the Studio's Button blur knob) softens the
    dots or lines passing behind them. The glow look keeps them clear. */
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-vchat-btn,
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-pill-stop,
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone-agent,
-:is([data-voice-look="dots"], [data-voice-look="lines"]) .mock-phone-btn {
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-vchat-btn,
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-pill-stop,
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone-agent,
+:is([data-voice-look="dots"], [data-voice-look="lines"], [data-voice-look="mosaic"], [data-voice-look="dither"]) .mock-phone-btn {
   -webkit-backdrop-filter: blur(var(--mock-btn-blur, 10px));
   backdrop-filter: blur(var(--mock-btn-blur, 10px));
 }
@@ -1505,6 +1531,61 @@ html[data-theme="dark"] .mock-bots-status.t-shimmer { --shimmer-highlight: #f5f5
 .mock-thread-live { position: absolute; inset: 1px 0 0; display: flex; align-items: flex-start; }
 .mock-thread-body .t-shimmer { font-size: 13px; line-height: 18px; }
 .mock-thread-reply { margin: 0; font-size: 13px; line-height: 18px; color: var(--c-mock-text); }
+
+/* ── Gooey merge (voice close / start) ──
+   The mic folds into the close button through a goo-filtered blob layer
+   (see useGooMerge in beam-mocks.tsx), timed like the Gooey PlusMenu
+   prototype. At rest the layer is hidden; the
+   closed state hides the mic, keeping its slot so the × stays put. */
+.mock-goo-host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+.mock-vchat-actions > .mock-goo-host { gap: 12px; }
+.mock-goo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.mock-goo {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  visibility: hidden;
+}
+/* Solid: the filter recolours the silhouette to the button's fill. */
+.mock-goo > span {
+  position: absolute;
+  border-radius: 999px;
+  background: #fff;
+}
+/* One frost for the whole liquid, clipped to its merged shape per frame. */
+.mock-goo-frost {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  visibility: hidden;
+}
+.mock-goo-host[data-goo] > .mock-goo,
+.mock-goo-host[data-goo] > .mock-goo-frost { visibility: visible; }
+.mock-goo-host[data-goo] > [data-goo-part] {
+  /* The liquid draws fill, shadow and frost meanwhile. */
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.mock-goo-host > [data-goo-part] { position: relative; }
+.mock-goo-host[data-closed]:not([data-goo]) > [data-goo-part="mic"] { visibility: hidden; }
+.mock-swap-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.mock-goo-host[data-closed] [data-icon="x"],
+.mock-goo-host:not([data-closed]) [data-icon="start"] { opacity: 0; }
+.mock-phone-actions.mock-goo-host { gap: 18px; }
 
 /* ── Light theme: the detail pages' example stages ─────────────────
    Same design as dark, in light: light-grey stages (the playground's
