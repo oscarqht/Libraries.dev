@@ -93,7 +93,7 @@ function Examples() {
       <div className="example-row-full vr-examples">
         {EXAMPLES.map((ex) => (
           <div className="vr-example" key={ex.label}>
-            <VoiceRing type={ex.type} size={150} state={ex.state} level={ex.level ?? 0} theme="dark" />
+            <VoiceRing type={ex.type} size={150} state={ex.state} level={ex.level ?? 0} theme="auto" />
             <span className="t-shimmer vr-example-label" data-text={ex.label}>{ex.label}</span>
           </div>
         ))}
@@ -176,7 +176,7 @@ function RingPlayground() {
             stream={isMic ? mic.stream : null}
             level={isMic ? 0 : demoGetter}
             paused={paused}
-            theme="dark"
+            theme="auto"
           />
           <button type="button" className="btn-animate pg-play" onClick={() => setPaused((p) => !p)} aria-pressed={!paused}>
             {paused ? "Play" : "Pause"}

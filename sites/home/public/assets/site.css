@@ -291,6 +291,9 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+.icon-btn.theme-toggle svg { fill: none; width: 18px; height: 18px; }
+html[data-theme="light"] .theme-sun,
+html[data-theme="dark"] .theme-moon { display: none; }
 .icon-btn:hover { background: var(--chip-bg-hover); }
 .icon-btn:active { background: var(--chip-bg-pressed); }
 .icon-btn:focus-visible {
@@ -1937,4 +1940,12 @@ html[data-theme="dark"] .footer-name:hover {
 .vid[data-ready]::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .vid::before { transition: none; }
+}
+
+/* Keep the theme and menu buttons within reach when the wordmark is tight. */
+@media (max-width: 410px) {
+  .site-nav-right #gh-stars-btn { display: none; }
+}
+@media (max-width: 359px), (min-width: 640px) and (max-width: 690px) {
+  .site-nav .brand-word { display: none; }
 }

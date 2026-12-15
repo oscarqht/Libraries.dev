@@ -1754,15 +1754,14 @@
   </script>
   <script>
     /* Dev-only motion tuner for the hero-tile hover lift.
-       Renders only on localhost or with ?motion in the URL, and builds its
+       Renders only with ?motion in the URL, and builds its
        own DOM — nothing ships to a production page but this script. Easing
        and duration start from the transitions.dev motion tokens the site
        defines in site.css, and either can be overridden with custom values:
        the four cubic-bezier control points are editable (with a live curve
        preview) and the duration takes any millisecond value. */
     (function () {
-      var isDev = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-      if (!isDev && !new URLSearchParams(location.search).has("motion")) return;
+      if (!new URLSearchParams(location.search).has("motion")) return;
 
       var DURATIONS = [
         ["--duration-stagger", 40], ["--duration-micro", 80],
