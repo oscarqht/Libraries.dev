@@ -81,3 +81,7 @@ sites/home/vite.local.mjs
 .worktrees
 .raft
 .alpha-bro
+
+# Private Vercel function input and CLI state
+/studio-private.html
+/.vercel/

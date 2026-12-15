@@ -1,0 +1,55 @@
+PASS local @vercel/routing-utils compilation and dist checks (not a hosted deployment)
+PASS clean page /
+PASS clean page /beam
+PASS clean page /studio
+PASS clean page /account
+PASS clean page /voice-ring
+PASS /avatars.html after canonicalization 301 /bots
+PASS /avatars after canonicalization 301 /bots
+PASS /magnetic-ui after canonicalization 301 /magnetic
+PASS /magnetic-ui.html after canonicalization 301 /magnetic
+PASS /downloads/Magnet.mfxl after canonicalization 302 /magnetic
+PASS /voice-direction after canonicalization 301 /voice-position
+PASS /voice-direction.html after canonicalization 301 /voice-position
+PASS /adaptive-ui after canonicalization 301 /mood-recognition
+PASS /adaptive-ui.html after canonicalization 301 /mood-recognition
+PASS /llms/adaptive-ui.md after canonicalization 301 /llms/mood-recognition.md
+PASS /distortion-waves after canonicalization 301 /waves
+PASS /distortion-waves.html after canonicalization 301 /waves
+PASS /assets/site.js Cache-Control public, max-age=0, must-revalidate
+PASS /assets/pro-client.js Cache-Control public, max-age=0, must-revalidate
+PASS /assets/site.css Cache-Control public, max-age=0, must-revalidate
+PASS /assets/playground.css Cache-Control public, max-age=0, must-revalidate
+PASS /assets/examples.css Cache-Control public, max-age=0, must-revalidate
+PASS /llms.txt Content-Type text/plain; charset=utf-8
+PASS /llms-full.txt Content-Type text/plain; charset=utf-8
+PASS /llms/mood-recognition.md Content-Type text/markdown; charset=utf-8
+PASS /downloads/MagnetBridge.apk Content-Type application/vnd.android.package-archive
+PASS /downloads/MagnetBridge.apk Content-Disposition attachment
+PASS /downloads/MagnetBridge.apk Cache-Control public, max-age=0, must-revalidate
+PASS /studio/app.html -> /api/studio
+PASS /studio/app/ -> /api/studio
+PASS /studio/app -> /api/studio
+PASS dist/index.html 43 asset references
+PASS dist/beam.html 34 asset references
+PASS studio-private.html 34 asset references
+▶ Vercel Studio gate after the Vercel build
+  ✔ deny missing session (10.365083ms)
+  ✔ deny free (4.190708ms)
+  ✔ deny anonymous (3.187875ms)
+  ✔ deny malformed (2.536625ms)
+  ✔ deny invalid (3.169791ms)
+  ✔ deny error (1.692709ms)
+  ✔ deny offline (3.098333ms)
+  ✔ serve private HTML and renew Pro session (3.385333ms)
+✔ Vercel Studio gate after the Vercel build (41.572917ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.734458
+
+Local @vercel/node builder (isolated fixture using built HTML, handler and includeFiles): bundled studio-private.html and api/studio.js. No hosted build or production auth tested.

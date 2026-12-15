@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build && mv dist/studio/app.html studio-private.html",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/studio.js": { "includeFiles": "studio-private.html" }
+  },
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/studio/app", "destination": "/api/studio" }
+  ],
+  "redirects": [
+    {"source": "/avatars.html", "destination": "/bots", "statusCode": 301},
+    {"source": "/avatars", "destination": "/bots", "statusCode": 301},
+    {"source": "/magnetic-ui", "destination": "/magnetic", "statusCode": 301},
+    {"source": "/magnetic-ui.html", "destination": "/magnetic", "statusCode": 301},
+    {"source": "/downloads/Magnet.mfxl", "destination": "/magnetic", "statusCode": 302},
+    {"source": "/voice-direction", "destination": "/voice-position", "statusCode": 301},
+    {"source": "/voice-direction.html", "destination": "/voice-position", "statusCode": 301},
+    {"source": "/adaptive-ui", "destination": "/mood-recognition", "statusCode": 301},
+    {"source": "/adaptive-ui.html", "destination": "/mood-recognition", "statusCode": 301},
+    {"source": "/llms/adaptive-ui.md", "destination": "/llms/mood-recognition.md", "statusCode": 301},
+    {"source": "/distortion-waves", "destination": "/waves", "statusCode": 301},
+    {"source": "/distortion-waves.html", "destination": "/waves", "statusCode": 301}
+  ],
+  "headers": [
+    {"source": "/assets/site.js", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]},
+    {"source": "/assets/pro-client.js", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]},
+    {"source": "/assets/site.css", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]},
+    {"source": "/assets/playground.css", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]},
+    {"source": "/assets/examples.css", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]},
+    {"source": "/llms.txt", "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]},
+    {"source": "/llms-full.txt", "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]},
+    {"source": "/llms/:path*", "headers": [{"key": "Content-Type", "value": "text/markdown; charset=utf-8"}]},
+    {"source": "/downloads/:file.apk", "headers": [{"key": "Content-Type", "value": "application/vnd.android.package-archive"}, {"key": "Content-Disposition", "value": "attachment"}, {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]}
+  ]
+}
