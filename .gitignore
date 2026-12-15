@@ -69,3 +69,4 @@ sites/home/vite.local.mjs
 /.swiftpm/
 .worktrees
 .raft
+.alpha-bro
