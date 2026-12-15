@@ -1,4 +1,5 @@
 import { defineConfig, mergeConfig } from "vite";
+import tsconfig from "../../tsconfig.json";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -22,11 +23,15 @@ const SHARED = [
 ];
 
 function stampSharedAssets() {
+  let dist: string;
   return {
     name: "stamp-shared-assets",
     apply: "build" as const,
+    configResolved(config: import("vite").ResolvedConfig) {
+      dist = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
-      const dist = resolve(__dirname, "dist");
+      if (!existsSync(dist)) return;
       const version: Record<string, string> = {};
       for (const name of SHARED) {
         const file = resolve(dist, "assets", name);
@@ -108,6 +113,11 @@ const local = existsSync(localFile) ? (await import(pathToFileURL(localFile).hre
 // Multi-page static site: every top-level .html file is an entry.
 export default mergeConfig(defineConfig({
   plugins: [react(), stampSharedAssets(), proRuntimeDev()],
+  resolve: {
+    alias: Object.fromEntries(Object.entries(tsconfig.compilerOptions.paths).map(([name, [entry]]) =>
+      [name, resolve(__dirname, "../..", entry)]
+    )),
+  },
   server: {
     // Honour PORT so a busy 5173 reassigns cleanly — several sites in this
     // repo are often run side by side (matches the gooey site's config).

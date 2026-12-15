@@ -276,7 +276,28 @@
   var themeOptionEls = [];
   var mobileThemeBtns = [];
 
+  var themeToggle = null;
+  var navRight = document.querySelector(".site-nav-right");
+  if (navRight) {
+    themeToggle = document.createElement("button");
+    themeToggle.type = "button";
+    themeToggle.className = "icon-btn theme-toggle";
+    themeToggle.setAttribute("aria-label", "Dark mode");
+    themeToggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g>' +
+      '<path class="theme-moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>';
+    themeToggle.addEventListener("click", function () {
+      setThemeChoice(resolveTheme(themeChoice()) === "dark" ? "light" : "dark");
+    });
+    navRight.insertBefore(themeToggle, navRight.querySelector(":scope > #more-anchor"));
+  }
+
   function syncThemeControls(choice) {
+    if (themeToggle) {
+      var dark = resolveTheme(choice) === "dark";
+      themeToggle.setAttribute("aria-pressed", String(dark));
+      themeToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+    }
     if (themeValueEl) themeValueEl.textContent = THEME_LABEL[choice];
     themeOptionEls.forEach(function (el) {
       el.setAttribute("aria-checked", String(el.getAttribute("data-theme-choice") === choice));

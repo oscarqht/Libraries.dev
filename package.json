@@ -2,32 +2,29 @@
   "name": "libraries-dev",
   "private": true,
   "type": "module",
-  "description": "Home of Jakub Antalik's libraries: border-beam, voice-glow, liquid-gooey, thinking-orbs, bot-avatars, metal-fx and img-fx.",
+  "description": "Libraries.dev original multi-page showcase",
   "license": "MIT",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
-    "build": "vite build",
+    "build": "npm run llms --prefix sites/home && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "build:site-home": "npm run build --prefix sites/home"
   },
   "dependencies": {
-    "@paper-design/shaders": "^0.0.81",
-    "framer-motion": "^11.0.8",
-    "lucide-react": "^0.344.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "three": "^0.160.0"
+    "metal-fx-v1": "npm:metal-fx@1.0.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "three": "^0.149.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.0.0",
-    "@types/node": "^26.6.5",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "@types/three": "^0.160.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "tailwindcss": "^4.0.0",
-    "typescript": "^5.5.3",
-    "vite": "^5.3.3"
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@types/three": "^0.149.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0",
+    "@types/node": "^26.6.5"
   }
 }
